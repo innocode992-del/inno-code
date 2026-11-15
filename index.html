@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="home intro pre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<meta name="description" content="InnoCode — Software Agency">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+<title>InnoCode</title>
+<link rel="stylesheet" href="site.css">
+<style>
+html.home,html.home body{height:100dvh;overflow:hidden}
+.hero{height:100dvh;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:10px;direction:ltr;font:500 22px/1 var(--en);width:min(1100px,100%);margin:0 auto}
+.brand svg{width:26px;height:33px}
+[dir=rtl] .brand{justify-content:flex-end}
+.center{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,4dvh,44px)}
+.lead{text-align:center}
+.lead h1{margin:0;font-weight:600;font-size:clamp(23px,4vw,46px);line-height:1.35;background:linear-gradient(180deg,#fff,#cfc9bb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead p{margin:4px 0 0;color:var(--muted);font-size:clamp(13px,1.6vw,17px)}
+.tris{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:clamp(14px,3.4vw,52px);--w:clamp(96px,min(19vw,30dvh),230px)}
+.tri{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2dvh,16px);text-align:center;perspective:700px}
+.slab{position:relative;width:var(--w);aspect-ratio:90/88;filter:drop-shadow(0 24px 22px rgba(0,0,0,.55))}
+.depth,.rim,.face{position:absolute;inset:0}
+.up .depth,.up .rim,.up .face{clip-path:url(#cu)}.down .depth,.down .rim,.down .face{clip-path:url(#cd)}
+.depth{background:#050506;transform:translateY(8%)}
+.top{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s var(--ease)}
+.rim{background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 45%,rgba(255,255,255,.3));transition:background .4s}
+.face{inset:3.4%;background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,255,.22),transparent 55%),linear-gradient(160deg,var(--a),var(--b));overflow:hidden;transition:filter .4s}
+.face::after{content:"";position:absolute;inset:0;transform:translateX(-130%);background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.3) 50%,transparent 62%)}
+.top svg{position:absolute;left:50%;width:27%;aspect-ratio:1;margin-left:-13.5%;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s var(--ease),opacity .25s}
+.up .top svg{top:55%}.down .top svg{top:20%}
+.up .spin{top:68%}.down .spin{top:33%}
+.tri:hover .top,.tri:focus-visible .top{transform:translateY(-5%) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.tri:hover .rim,.tri:focus-visible .rim{background:linear-gradient(160deg,var(--gold2),var(--gold) 50%,#8a6a2c)}
+.tri:hover .face,.tri:focus-visible .face{filter:brightness(1.18)}
+.tri:hover .face::after,.tri:focus-visible .face::after{transform:translateX(130%);transition:transform .9s var(--ease)}
+.tri:active .top{transform:translateY(4%)}
+.tri.loading .top svg{opacity:0}.tri.loading .spin{opacity:1}.tri.loading{pointer-events:none}
+.label{position:relative;z-index:3;font-weight:600;font-size:clamp(16px,2vw,22px);line-height:1.3;transition:opacity .8s ease calc(var(--i)*.12s),transform .8s var(--ease) calc(var(--i)*.12s)}
+.t1{--a:#3d7bff;--b:#1a3fb8}.t2{--a:#ff4f9a;--b:#b5176a}.t3{--a:#ffb02e;--b:#d9620a}.t4{--a:#19d3a2;--b:#0a8a6a}
+html.intro .slab{opacity:0}html.intro .tris{pointer-events:none}
+html.pre .label,html.pre .lead,html.pre .brand{opacity:0;transform:translateY(10px)}
+.lead,.brand{transition:opacity .9s ease .1s,transform .9s var(--ease) .1s}
+.glow{position:fixed!important;inset:0;z-index:2!important;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 46%,rgba(243,220,164,.16),rgba(255,255,255,.04) 30%,transparent 55%)}
+.cap{position:fixed!important;z-index:2!important;left:0;right:0;text-align:center;font:500 clamp(26px,5vw,44px)/1 var(--en);opacity:0;pointer-events:none;direction:ltr;color:#e6dfcf}
+.skip{position:fixed!important;z-index:35!important;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:none;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:6px 18px;font-size:13px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
+html.intro .skip{opacity:1;pointer-events:auto}
+@media (max-width:760px){.tris{grid-template-columns:repeat(2,auto);gap:clamp(10px,3dvh,26px) 10vw;--w:clamp(92px,min(34vw,20dvh),190px)}}
+</style>
+<noscript><style>html.intro .slab{opacity:1}html.pre .label,html.pre .lead,html.pre .brand,html.pre .burger{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <clipPath id="cu" clipPathUnits="objectBoundingBox"><path d="M.455,.075Q.5,0 .545,.075L.965,.905Q1,1 .9,1H.1Q0,1 .035,.905Z"/></clipPath>
+  <clipPath id="cd" clipPathUnits="objectBoundingBox"><path d="M.455,.925Q.5,1 .545,.925L.965,.095Q1,0 .9,0H.1Q0,0 .035,.095Z"/></clipPath>
+</svg>
+<div class="glow" aria-hidden="true"></div>
+<div class="cap" aria-hidden="true">innoCode</div>
+<button class="skip" type="button" data-i="skip"></button>
+
+<header class="hero">
+  <a class="brand" href="index.html" aria-label="InnoCode"><svg viewBox="0 0 150 192"><polygon points="4,92 49,4 94,92" fill="#e9e9ee"/><polygon points="56,4 146,4 101,92" fill="#8c8d96"/><polygon points="101,100 146,188 56,188" fill="#c4c5cc"/><polygon points="4,100 94,100 49,188" fill="#aeafb7"/></svg>innoCode</a>
+  <div class="center">
+    <div class="lead"><h1 data-i="h1"></h1><p data-i="h1p"></p></div>
+    <nav class="tris" aria-label="Services">
+      <a class="tri up t1" href="service.html?s=web" data-mx="4" data-my="4" style="--i:0" data-n="n1"><span class="slab"><i class="depth"></i><span class="top"><i class="rim"></i><i class="face"></i><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><b class="spin"></b></span></span><span class="label" data-i="l1"></span></a>
+      <a class="tri down t2" href="service.html?s=media" data-mx="56" data-my="4" style="--i:1" data-n="n2"><span class="slab"><i class="depth"></i><span class="top"><i class="rim"></i><i class="face"></i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg><b class="spin"></b></span></span><span class="label" data-i="l2"></span></a>
+      <a class="tri up t3" href="service.html?s=marketing" data-mx="56" data-my="100" style="--i:2" data-n="n3"><span class="slab"><i class="depth"></i><span class="top"><i class="rim"></i><i class="face"></i><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l8 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg><b class="spin"></b></span></span><span class="label" data-i="l3"></span></a>
+      <a class="tri down t4" href="service.html?s=shop" data-mx="4" data-my="100" style="--i:3" data-n="n4"><span class="slab"><i class="depth"></i><span class="top"><i class="rim"></i><i class="face"></i><svg viewBox="0 0 24 24"><rect x="4" y="3" width="10" height="18" rx="3"/><path d="M14 9h4a2 2 0 0 1 2 2v10h-6M8 7h2M8 11h2M8 15h2"/></svg><b class="spin"></b></span></span><span class="label" data-i="l4"></span></a>
+    </nav>
+  </div>
+</header>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="site.js"></script>
+<script>
+(() => {
+const root = document.documentElement, $ = s => document.querySelector(s);
+const pieces = [...document.querySelectorAll('.tri')], glow = $('.glow'), cap = $('.cap');
+const TOTAL = 4000, STAGGER = 110, REVEAL_AT = 3300;
+let anims = [], timer = 0, finished = false, glowA, capA;
+
+const done = () => {
+  if (finished) return; finished = true; clearTimeout(timer);
+  root.classList.remove('pre', 'intro');
+  [...anims, glowA, capA].forEach(a => a && a.cancel());
+};
+const skip = () => { if (!finished) { anims.forEach(a => a.finish()); done(); } };
+
+function start() {
+  if (finished) return;
+  const vw = innerWidth, vh = innerHeight, H = Math.min(vh * .4, vw * .6, 300), k = H / 192, C = { x: vw / 2, y: vh / 2 - H * .05 };
+  anims = pieces.map((el, i) => {
+    const slab = el.querySelector('.slab'), r = slab.getBoundingClientRect(), s = (90 * k) / r.width;
+    const mx = C.x + (+el.dataset.mx + 45 - 75) * k, my = C.y + (+el.dataset.my + 44 - 96) * k, fx = r.left + r.width / 2, fy = r.top + r.height / 2;
+    const at = (p, sp = 1) => `translate(${C.x + (mx - C.x) * p * sp - fx}px,${C.y + (my - C.y) * p * sp - fy}px) scale(${s * p})`;
+    return slab.animate([
+      { offset: 0,   transform: at(.88, 1.9), opacity: 0, easing: 'cubic-bezier(.16,1,.3,1)' },
+      { offset: .24, transform: at(1), opacity: 1 },
+      { offset: .28, transform: at(1), opacity: 1, easing: 'ease-in-out' },
+      { offset: .38, transform: at(1.12), opacity: 1, easing: 'ease-in-out' },
+      { offset: .47, transform: at(.97), opacity: 1, easing: 'ease-in-out' },
+      { offset: .55, transform: at(1.08), opacity: 1, easing: 'ease-in-out' },
+      { offset: .63, transform: at(1), opacity: 1 },
+      { offset: .68, transform: at(1), opacity: 1, easing: 'cubic-bezier(.76,0,.24,1)' },
+      { offset: 1,   transform: 'translate(0,0) scale(1)', opacity: 1 }
+    ], { duration: TOTAL, delay: i * STAGGER, fill: 'both' });
+  });
+  const total = TOTAL + STAGGER * 3;
+  glowA = glow.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .62 }, { opacity: 0 }], { duration: total, fill: 'both' });
+  cap.style.top = (C.y + H / 2 + 26) + 'px';
+  capA = cap.animate([
+    { opacity: 0, transform: 'translateY(10px)', offset: 0 }, { opacity: 0, transform: 'translateY(10px)', offset: .2 },
+    { opacity: 1, transform: 'none', offset: .34 }, { opacity: 1, transform: 'none', offset: .6 },
+    { opacity: 0, transform: 'translateY(-6px)', offset: .68 }, { opacity: 0, offset: 1 }
+  ], { duration: total, fill: 'both' });
+  timer = setTimeout(() => root.classList.remove('pre'), REVEAL_AT);
+  Promise.all(anims.map(a => a.finished)).then(done).catch(() => {});
+}
+
+/* 3D tilt + specular light following the pointer */
+document.querySelector('.tris').addEventListener('pointermove', e => {
+  const el = e.target.closest('.tri'); if (!el) return;
+  const r = el.querySelector('.slab').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, t = el.querySelector('.top');
+  t.style.setProperty('--ry', (x - .5) * 22 + 'deg'); t.style.setProperty('--rx', (.5 - y) * 22 + 'deg');
+  t.style.setProperty('--mx', x * 100 + '%'); t.style.setProperty('--my', y * 100 + '%');
+});
+document.querySelector('.tris').addEventListener('pointerout', e => {
+  const t = e.target.closest('.tri')?.querySelector('.top'); if (t) { t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); }
+});
+
+$('.skip').onclick = skip;
+addEventListener('keydown', e => { if (e.key === 'Escape') skip(); });
+addEventListener('resize', skip);
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) done();
+else { history.scrollRestoration = 'manual'; Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 700))]).then(start); }
+})();
+</script>
+</body>
+</html>
