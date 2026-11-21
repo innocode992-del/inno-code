@@ -1,6 +1,6 @@
-const CACHE = 'innocode-firebase-v9';
+const CACHE = 'innocode-firebase-v10';
 const ASSETS = [
-  './', 'index.html', 'service.html', 'site.css', 'site.js', 'data.js', 'inno-bot.js',
+  './', 'index.html', 'service.html', 'account.html', 'site.css', 'site.js', 'data.js', 'inno-bot.js',
   'firebase-config.js', 'client-auth.js', 'client-tracking.js', 'client-integration.js',
   'icon.svg', 'char-idle.webp', 'char-eyes.webp', 'char-bad.webp', 'char-ok.webp', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'
 ];

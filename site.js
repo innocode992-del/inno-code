@@ -63,6 +63,10 @@ function apply() {
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
   subs.forEach(f => f());
 }
+/* المفضلة: بتتحفظ على الجهاز لكل حساب (مفتاح لكل uid) */
+I.favKey = () => 'inno-fav-v1:' + (window.INNO_AUTH?.user?.uid || 'guest');
+I.favs = () => { try { const a = JSON.parse(localStorage.getItem(I.favKey())); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+I.setFavs = a => { try { localStorage.setItem(I.favKey(), JSON.stringify(a)); } catch (e) {} };
 I.toast = m => { const el = $('#toast'); el.textContent = m; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 3500); };
 
 /* ---------- menu, language, install ---------- */

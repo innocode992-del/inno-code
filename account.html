@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+<meta name="description" content="InnoCode — حسابي: بياناتك ومفضلتك وطلباتك في مكان واحد.">
+<title>InnoCode | حسابي</title>
+<link rel="stylesheet" href="site.css">
+<style>
+.bar{display:flex;align-items:center;gap:10px;width:min(720px,100% - 32px);margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 72px 0 0}
+[dir=rtl] .bar{padding:max(16px,env(safe-area-inset-top)) 0 0 72px}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:9px 18px;cursor:pointer;transition:border-color .25s,transform .3s var(--ease)}
+.pill:hover{border-color:rgba(216,180,106,.6);transform:translateY(-2px)}
+main{width:min(720px,100% - 32px);margin:0 auto;padding:clamp(24px,5vw,48px) 0 90px;display:grid;gap:18px}
+h1{margin:0;font-size:clamp(34px,6vw,56px);font-weight:600;line-height:1.2;background:linear-gradient(180deg,#fff,#cfc9bb);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* hero */
+.hero-card{display:flex;align-items:center;gap:18px;padding:22px;border-radius:44px 16px 44px 16px}
+.avatar{flex:none;width:84px;height:84px;border-radius:28px 28px 28px 10px;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.18),transparent 60%),#15151b;border:1px solid var(--line)}
+.avatar svg{width:46px;height:46px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.who{min-width:0;display:grid;gap:2px}
+.who h2{margin:0;font-size:clamp(20px,4.6vw,26px);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who p{margin:0;color:var(--muted);font-size:14.5px}
+.who .ok{color:#7be0a4;font-size:14px;display:flex;align-items:center;gap:7px}
+.who .ok::before{content:"";width:8px;height:8px;border-radius:50%;background:#7be0a4;box-shadow:0 0 10px #7be0a4}
+
+/* guest */
+.guest{display:grid;gap:14px;justify-items:start;padding:24px;border-radius:16px 44px 16px 44px}
+.guest h2{margin:0;font-size:24px}.guest p{margin:0;color:var(--muted)}
+.guest .cta{padding:13px 28px}
+
+/* list */
+.list{border-radius:36px 16px 36px 16px;overflow:hidden}
+.item+.item{border-top:1px solid var(--line)}
+.head{width:100%;display:flex;align-items:center;gap:14px;padding:17px 20px;background:none;border:0;cursor:pointer;text-align:start;font-size:17px;transition:background .25s}
+.head:hover{background:rgba(255,255,255,.04)}
+.head svg.ic{flex:none;width:24px;height:24px;stroke:var(--gold2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.head .lb{flex:1}
+.head .ct{min-width:26px;height:26px;padding:0 8px;border-radius:99px;background:rgba(216,180,106,.14);border:1px solid rgba(216,180,106,.35);color:var(--gold2);font-size:13px;display:grid;place-items:center}
+.head .chev{flex:none;width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ease)}
+[dir=rtl] .head .chev{transform:scaleX(-1)}
+.head[aria-expanded=true] .chev{transform:rotate(90deg)}
+.body{display:none;padding:2px 20px 20px;animation:pg .4s ease both}
+.item.open .body{display:block}
+.head.danger{color:#ff9aa8}.head.danger svg.ic{stroke:#ff9aa8}
+
+.kv{display:grid;gap:10px}
+.kv div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.kv small{color:var(--muted);font-size:13px}.kv b{font-weight:600;font-size:15px;word-break:break-word}.kv b.ltr{direction:ltr;unicode-bidi:plaintext}
+.note{color:var(--muted);font-size:13px;margin:12px 2px 0}
+.edit{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.edit input{flex:1;min-width:150px;padding:12px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);font:inherit;outline:none;direction:ltr;text-align:start}
+.edit input:focus{border-color:var(--gold)}
+.mini{border:1px solid var(--line);background:none;border-radius:99px;padding:9px 18px;cursor:pointer;font-size:14px;transition:border-color .25s,background .25s}
+.mini:hover{border-color:var(--gold)}.mini.gold{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:600}
+.msg{margin:10px 2px 0;font-size:13px;min-height:20px}.msg.err{color:#ff9aa8}.msg.ok{color:#7be0a4}
+
+.rows{display:grid;gap:10px}
+.rowi{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.rowi a{font-weight:600}.rowi a:hover{color:var(--gold2)}
+.rowi button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px}.rowi button:hover{color:#fff}
+.empty{color:var(--muted);font-size:14.5px;margin:4px 2px}
+.order{padding:14px 16px;border-radius:22px 10px 22px 10px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:grid;gap:8px}
+.order-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.order-h small{color:var(--muted);font-size:12.5px}
+.chip{font-size:12px;padding:3px 12px;border-radius:99px;border:1px solid rgba(216,180,106,.4);color:var(--gold2);background:rgba(216,180,106,.08)}
+.chip.progress{color:#9db8ff;border-color:rgba(157,184,255,.4);background:rgba(157,184,255,.08)}
+.chip.done{color:#7be0a4;border-color:rgba(123,224,164,.4);background:rgba(123,224,164,.08)}
+.chip.cancelled{color:#ff9aa8;border-color:rgba(255,154,168,.4);background:rgba(255,154,168,.08)}
+.order ul{margin:0;padding-inline-start:20px;font-size:14.5px}.order li small{color:var(--muted)}
+.order-t{display:flex;justify-content:space-between;font-weight:600;color:var(--gold2);border-top:1px solid var(--line);padding-top:8px;font-size:14.5px}
+.help{margin:0;padding-inline-start:22px;display:grid;gap:10px;color:var(--muted);font-size:15px}
+.help li::marker{color:var(--gold)}
+.help-cta{margin-top:14px;padding:12px 26px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="pill glass" href="index.html"><span data-i="back"></span></a>
+</header>
+<main id="acc" aria-live="polite"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="data.js"></script>
+<script src="site.js"></script>
+<script src="inno-bot.js"></script>
+<script>
+(() => {
+const I = INNO, $ = s => document.querySelector(s), root = document.documentElement;
+
+/* ===== النصوص (عربي / English) ===== */
+Object.assign(I.U.ar, {
+  ac_title: 'حسابي', ac_hi: 'أهلًا بك في InnoCode', ac_saved: 'حسابك محفوظ',
+  ac_gt: 'سجّل دخولك', ac_gs: 'اكتب اسمك ورقم موبايلك عشان تشوف بياناتك ومفضلتك وطلباتك.', ac_login: 'تسجيل الدخول',
+  ac_data: 'بياناتي', ac_fav: 'المفضلة', ac_orders: 'طلباتي', ac_help: 'التعليمات', ac_logout: 'تسجيل الخروج',
+  ac_name: 'الاسم', ac_phone: 'رقم الموبايل', ac_via: 'طريقة الدخول', ac_pw: 'اسم + رقم موبايل', ac_g: 'جوجل', ac_email: 'الإيميل', ac_joined: 'تاريخ الانضمام',
+  ac_edit: 'تعديل', ac_save: 'حفظ', ac_cancel: 'إلغاء', ac_pkey: 'رقم موبايلك هو مفتاح دخولك، فمش بيتغيّر من هنا.', ac_psaved: 'تم حفظ الرقم', ac_noph: 'لسه مفيش رقم',
+  ac_fe: 'لسه مفيش مفضلة. دوس على القلب ♥ في أي فكرة وهتظهر هنا.', ac_oe: 'لسه مفيش طلبات. أول طلب من E-Shop هيظهر هنا.', ac_oerr: 'تعذّر تحميل الطلبات، جرّب تاني بعد شوية.', ac_load: 'جارٍ التحميل…',
+  ac_rm: 'إزالة', ac_new: 'جديد', ac_progress: 'قيد المتابعة', ac_done: 'تم', ac_cancelled: 'ملغي', ac_total: 'الإجمالي',
+  ac_h1: 'اختار القسم اللي يناسبك من الصفحة الرئيسية وتصفّح الأفكار.',
+  ac_h2: 'دوس على القلب ♥ في أي فكرة عشان تتحفظ في «المفضلة».',
+  ac_h3: 'في E-Shop ضيف للسلة وكمّل الطلب، وإينو بيسجّله ويوصل للفريق.',
+  ac_h4: 'الفريق بيتواصل معاك على رقم موبايلك، وتتابع حالة طلبك من «طلباتي».',
+  ac_h5: 'اسمك ورقم موبايلك هما مفتاح دخولك، فاحفظهم.', ac_ask: 'كلّم إينو'
+});
+Object.assign(I.U.en, {
+  ac_title: 'My Account', ac_hi: 'Welcome to InnoCode', ac_saved: 'Your account is saved',
+  ac_gt: 'Sign in', ac_gs: 'Enter your name and mobile number to see your details, favorites and orders.', ac_login: 'Sign in',
+  ac_data: 'My details', ac_fav: 'Favorites', ac_orders: 'My orders', ac_help: 'Help', ac_logout: 'Sign out',
+  ac_name: 'Name', ac_phone: 'Mobile', ac_via: 'Sign-in method', ac_pw: 'Name + mobile', ac_g: 'Google', ac_email: 'Email', ac_joined: 'Joined',
+  ac_edit: 'Edit', ac_save: 'Save', ac_cancel: 'Cancel', ac_pkey: 'Your mobile number is your sign-in key, so it can\'t be changed here.', ac_psaved: 'Number saved', ac_noph: 'No number yet',
+  ac_fe: 'No favorites yet. Tap the heart ♥ on any idea and it will show up here.', ac_oe: 'No orders yet. Your first E-Shop order will appear here.', ac_oerr: 'Couldn\'t load your orders. Please try again shortly.', ac_load: 'Loading…',
+  ac_rm: 'Remove', ac_new: 'New', ac_progress: 'In progress', ac_done: 'Done', ac_cancelled: 'Cancelled', ac_total: 'Total',
+  ac_h1: 'Pick a service from the home page and browse the ideas.',
+  ac_h2: 'Tap the heart ♥ on any idea to save it to Favorites.',
+  ac_h3: 'In E-Shop add items to the cart and place the order. Inno records it and passes it to the team.',
+  ac_h4: 'The team contacts you on your mobile number, and you can follow your order in "My orders".',
+  ac_h5: 'Your name and mobile number are your sign-in key. Keep them safe.', ac_ask: 'Ask Inno'
+});
+
+/* ===== أدوات ===== */
+const T = I.t;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ms = v => v && v.toMillis ? v.toMillis() : 0;
+const fdate = v => { const m = ms(v); return m ? new Intl.DateTimeFormat(I.lang === 'ar' ? 'ar-EG' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(m)) : '—'; };
+const ICON = {
+  user: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+  heart: '<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/>',
+  bag: '<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1.9-1.1 1.8M12 17h.01"/>',
+  out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/>',
+  chev: '<path d="m9 6 6 6-6 6"/>'
+};
+const svg = (n, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ===== المفضلة: اسم الفكرة من data.js ===== */
+const favInfo = id => {
+  const [s, i] = String(id).split(':'), L = I.lang;
+  const o = s === 'shop' ? (window.PRODUCTS?.[L] || [])[+i] : (window.SITE?.[L]?.[s] || [])[+i];
+  return o ? { name: o[0], svc: s } : null;
+};
+
+/* ===== الحالة ===== */
+const S = { open: null, profile: null, orders: null, ordersErr: false, editing: false, msg: '', msgCls: '' };
+const A = () => window.InnoCodeAuth;
+const isMember = () => !!window.INNO_AUTH?.isMember;
+
+function item(key, icon, label, count, inner) {
+  const open = S.open === key;
+  return `<div class="item${open ? ' open' : ''}">
+    <button class="head" type="button" data-k="${key}" aria-expanded="${open}">${svg(icon)}<span class="lb">${label}</span>${count !== null && count !== undefined ? `<span class="ct">${I.fmt(count)}</span>` : ''}${svg('chev', 'chev')}</button>
+    ${open ? `<div class="body">${inner}</div>` : ''}</div>`;
+}
+
+function dataHTML() {
+  const p = S.profile; if (!p) return `<p class="empty">${T('ac_load')}</p>`;
+  const rows = [[T('ac_name'), esc(p.name || '—'), ''],
+    [T('ac_phone'), S.editing ? '' : esc(p.phone || T('ac_noph')), 'ltr'],
+    [T('ac_via'), p.kind === 'google' ? T('ac_g') : T('ac_pw'), '']];
+  if (p.email) rows.push([T('ac_email'), esc(p.email), 'ltr']);
+  if (p.createdAt) rows.push([T('ac_joined'), fdate(p.createdAt), '']);
+  const kv = rows.map(([k, v, c]) => `<div><small>${k}</small>${S.editing && k === T('ac_phone') ? '' : `<b class="${c}">${v}</b>`}</div>`).join('');
+  const editable = p.kind === 'google';
+  const edit = S.editing
+    ? `<div class="edit"><input id="phIn" type="tel" inputmode="tel" autocomplete="tel" value="${esc(p.phone)}" placeholder="01XXXXXXXXX"><button class="mini gold" type="button" data-a="savePhone">${T('ac_save')}</button><button class="mini" type="button" data-a="cancelEdit">${T('ac_cancel')}</button></div>`
+    : (editable ? `<div class="edit"><button class="mini" type="button" data-a="edit">${T('ac_edit')}</button></div>` : `<p class="note">${T('ac_pkey')}</p>`);
+  return `<div class="kv">${kv}</div>${edit}<div class="msg ${S.msgCls}" role="status">${esc(S.msg)}</div>`;
+}
+function favHTML(list) {
+  const rows = list.map(id => [id, favInfo(id)]).filter(x => x[1]);
+  if (!rows.length) return `<p class="empty">${T('ac_fe')}</p>`;
+  return `<div class="rows">${rows.map(([id, f]) => `<div class="rowi"><a href="service.html?s=${f.svc}">${esc(f.name)}</a><button type="button" data-rmfav="${esc(id)}">${T('ac_rm')}</button></div>`).join('')}</div>`;
+}
+function ordersHTML() {
+  if (S.ordersErr) return `<p class="empty">${T('ac_oerr')}</p>`;
+  if (!S.orders) return `<p class="empty">${T('ac_load')}</p>`;
+  if (!S.orders.length) return `<p class="empty">${T('ac_oe')}</p>`;
+  const st = { new: 'ac_new', progress: 'ac_progress', done: 'ac_done', cancelled: 'ac_cancelled' };
+  return `<div class="rows">${S.orders.map(o => { const k = st[o.status] ? o.status : 'new'; return `<div class="order">
+    <div class="order-h"><small>${fdate(o.createdAt)}</small><span class="chip ${k}">${T(st[k])}</span></div>
+    <ul>${(o.items || []).map(i => `<li>${esc(i.name)}${i.price ? ` <small>— ${esc(i.price)}</small>` : ''}</li>`).join('')}</ul>
+    ${o.total ? `<div class="order-t"><span>${T('ac_total')}</span><span>${esc(o.total)}</span></div>` : ''}</div>`; }).join('')}</div>`;
+}
+const helpHTML = () => `<ol class="help">${[1, 2, 3, 4, 5].map(n => `<li>${T('ac_h' + n)}</li>`).join('')}</ol><button class="cta help-cta" type="button" data-a="ask">${T('ac_ask')}</button>`;
+
+function render() {
+  document.title = 'InnoCode | ' + T('ac_title');
+  const el = $('#acc'), m = isMember();
+  if (!m) {
+    el.innerHTML = `<h1>${T('ac_title')}</h1>
+      <section class="glass hero-card"><div class="avatar">${svg('user', '')}</div><div class="who"><h2>${T('ac_gt')}</h2><p>${T('ac_hi')}</p></div></section>
+      <section class="glass guest"><p>${T('ac_gs')}</p><button class="cta" type="button" data-a="login">${T('ac_login')}</button></section>`;
+    return;
+  }
+  const u = window.INNO_AUTH.user, favs = I.favs(), name = S.profile?.name || u.displayName || '';
+  el.innerHTML = `<h1>${T('ac_title')}</h1>
+    <section class="glass hero-card"><div class="avatar">${svg('user', '')}</div><div class="who"><h2>${esc(name || T('ac_title'))}</h2><p>${T('ac_hi')}</p><span class="ok">${T('ac_saved')}</span></div></section>
+    <section class="glass list">
+      ${item('data', 'user', T('ac_data'), null, dataHTML())}
+      ${item('fav', 'heart', T('ac_fav'), favs.filter(id => favInfo(id)).length, favHTML(favs))}
+      ${item('orders', 'bag', T('ac_orders'), S.orders ? S.orders.length : null, ordersHTML())}
+      ${item('help', 'help', T('ac_help'), null, helpHTML())}
+      <div class="item"><button class="head danger" type="button" data-a="logout">${svg('out')}<span class="lb">${T('ac_logout')}</span></button></div>
+    </section>`;
+}
+
+/* ===== تحميل بيانات العضو ===== */
+let loadedUid = null;
+async function loadMember() {
+  const u = window.INNO_AUTH?.user;
+  if (!isMember() || !A()) return;
+  if (loadedUid === u.uid) return;
+  loadedUid = u.uid; S.profile = null; S.orders = null; S.ordersErr = false;
+  A().getMyProfile().then(p => { S.profile = p; render(); });
+  A().getMyOrders().then(o => { S.orders = o; render(); }).catch(e => { console.warn('[InnoCode account] orders:', e); S.ordersErr = true; S.orders = []; render(); });
+}
+
+/* ===== الأحداث ===== */
+$('#acc').addEventListener('click', async e => {
+  const h = e.target.closest('.head[data-k]');
+  if (h) { S.open = S.open === h.dataset.k ? null : h.dataset.k; S.editing = false; S.msg = ''; return render(); }
+  const rf = e.target.closest('[data-rmfav]');
+  if (rf) { I.setFavs(I.favs().filter(x => x !== rf.dataset.rmfav)); return render(); }
+  const a = e.target.closest('[data-a]'); if (!a) return;
+  switch (a.dataset.a) {
+    case 'login': A()?.openLogin(); break;
+    case 'edit': S.editing = true; S.msg = ''; render(); $('#phIn')?.focus(); break;
+    case 'cancelEdit': S.editing = false; S.msg = ''; render(); break;
+    case 'savePhone': {
+      a.disabled = true;
+      const r = await A().saveMyPhone($('#phIn').value);
+      if (r.ok) { S.profile = { ...S.profile, phone: r.phone }; S.editing = false; S.msg = T('ac_psaved'); S.msgCls = 'ok'; }
+      else { S.msg = r.msg; S.msgCls = 'err'; }
+      render(); break;
+    }
+    case 'ask': $('#openChat')?.click(); break;
+    case 'logout': await A().logout(); break;
+  }
+});
+addEventListener('inno-auth-changed', () => {
+  if (!isMember()) { loadedUid = null; S.profile = null; S.orders = null; S.open = null; }
+  render(); loadMember();
+  /* مش عضو؟ نفتح له خانة تسجيل الدخول على طول */
+  if (!isMember()) setTimeout(() => { const g = document.getElementById('innoAuthGate'); if (!isMember() && (!g || g.hidden)) A()?.openLogin(); }, 250);
+});
+addEventListener('storage', render);
+I.onLang(render);
+})();
+</script>
+<script type="module" src="client-integration.js"></script>
+</body>
+</html>
