@@ -31,6 +31,7 @@ document.body.insertAdjacentHTML('afterbegin', `
  <a href="service.html?s=web" data-i="l1"></a><a href="service.html?s=media" data-i="l2"></a>
  <a href="service.html?s=marketing" data-i="l3"></a><a href="service.html?s=shop" data-i="l4"></a><hr>
  <button class="lnk" type="button" id="openChat" data-i="m_support"></button>
+ <button class="lnk" type="button" id="accountAction">تسجيل الدخول / الحساب</button>
  <div class="seg" role="group" aria-label="Language"><button type="button" data-l="ar">العربية</button><button type="button" data-l="en">English</button></div>
  <button class="cta" id="install" type="button"><span data-i="install"></span><b class="spin"></b></button>
 </aside>
@@ -128,7 +129,7 @@ function background() {
   S.add(new THREE.AmbientLight(0xffffff, .5));
   const key = new THREE.DirectionalLight(0xfff1d6, 1.3); key.position.set(4, 5, 6); S.add(key);
   const rim = new THREE.PointLight(0x9db8ff, 1.5, 30); rim.position.set(-6, -3, 4); S.add(rim);
-  const mats = [0x3d7bff, 0xff4f9a, 0xffb02e, 0x19d3a2, 0x9a5cff].map(c => new THREE.MeshStandardMaterial({ color: c, metalness: .35, roughness: .3 }));
+  const mats = [0x777b82, 0x999da4, 0xb8bbc1, 0x5e6269, 0xd0d2d6].map(c => new THREE.MeshStandardMaterial({ color: c, metalness: .35, roughness: .3 }));
   const rnd = (a, b) => a + Math.random() * (b - a), narrow = innerWidth < 700, items = [];
   for (let i = 0; i < (narrow ? 10 : 18); i++) {
     const m = new THREE.Mesh(I.glyph(i), mats[i % 5]);
