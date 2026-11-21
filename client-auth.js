@@ -165,7 +165,7 @@ function setMode(u) {
   root.dataset.innoAuth = member ? 'member' : 'guest';
   window.INNO_AUTH = { user: u, isMember: member, isGuest: !member };
   updateAccountLabel(u);
-  if (u) window.dispatchEvent(new CustomEvent('inno-auth-changed', { detail: window.INNO_AUTH }));
+  window.dispatchEvent(new CustomEvent('inno-auth-changed', { detail: window.INNO_AUTH }));
 }
 function resetForm() {
   done = false; busy = false; flowBusy = false; mode = 'login';

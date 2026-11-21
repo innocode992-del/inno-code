@@ -31,28 +31,41 @@ const welcomeHTML = messagesBox ? messagesBox.innerHTML : '';
 let unsubscribeMessages = null;
 let trackedUid = null;
 let starting = false;
+let requestedUser = null;
 
 async function startForUser(user) {
-  if (!user || starting || user.uid === trackedUid) return;
+  requestedUser = user || null;
+  if (starting) return;
   starting = true;
   try {
-    // لو المستخدم اتغيّر (ضيف ← عضو مثلاً) نقفل التتبع القديم ونبدأ من جديد
-    if (typeof unsubscribeMessages === 'function') { unsubscribeMessages(); unsubscribeMessages = null; }
-    await endInnoTracking();
-    if (trackedUid && messagesBox) messagesBox.innerHTML = welcomeHTML; // لا تظهر رسائل مستخدم سابق
-    await startInnoTracking();
-    trackedUid = user.uid;
-    unsubscribeMessages = await listenInnoSupportMessages((items) => {
-      if (!items.length) return; // Keep the original welcome message until the first chat message.
-      messagesBox.replaceChildren();
-      for (const item of items) appendMessage(item.text, item.sender);
-      messagesBox.scrollTop = messagesBox.scrollHeight;
-    });
+    while (requestedUser && requestedUser.uid !== trackedUid) {
+      const target = requestedUser;
+      if (typeof unsubscribeMessages === 'function') { unsubscribeMessages(); unsubscribeMessages = null; }
+      await endInnoTracking();
+      if (trackedUid && messagesBox) messagesBox.innerHTML = welcomeHTML;
+      // لا تبدأ جلسة لمستخدم قديم إذا تغيّر الحساب أثناء انتظار Firebase.
+      if (!requestedUser || requestedUser.uid !== target.uid) continue;
+      await startInnoTracking();
+      trackedUid = target.uid;
+      unsubscribeMessages = await listenInnoSupportMessages((items) => {
+        if (!items.length) return;
+        messagesBox.replaceChildren();
+        for (const item of items) appendMessage(item.text, item.sender);
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+      });
+    }
+    if (!requestedUser && trackedUid) {
+      if (typeof unsubscribeMessages === 'function') { unsubscribeMessages(); unsubscribeMessages = null; }
+      await endInnoTracking();
+      trackedUid = null;
+      if (messagesBox) messagesBox.innerHTML = welcomeHTML;
+    }
   } catch (error) {
     console.error('[InnoCode Firebase] tracking could not start:', error);
-    toast('تعذر الاتصال بخدمة الموقع. تأكد من تفعيل Google وAnonymous وEmail/Password في Firebase Authentication ونشر قواعد Firestore.');
+    toast('تعذر الاتصال بقاعدة البيانات. راجع اتصال الإنترنت وصلاحيات Firestore للمستخدم الحالي.');
   } finally {
     starting = false;
+    if (requestedUser && requestedUser.uid !== trackedUid) startForUser(requestedUser);
   }
 }
 

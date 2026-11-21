@@ -122,7 +122,14 @@ I.glyph = (i, depth = .2) => {
 
 function background() {
   if (!window.THREE) return;
-  const cv = $('#bg'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  const cv = $('#bg');
+  let R;
+  try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); }
+  catch (error) {
+    console.warn('[InnoCode] 3D background disabled; navigation remains active:', error);
+    if (cv) cv.hidden = true;
+    return;
+  }
   R.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const S = new THREE.Scene(); S.fog = new THREE.Fog(0x09090b, 9, 22);
   const cam = new THREE.PerspectiveCamera(45, 1, .1, 40); cam.position.z = 9;

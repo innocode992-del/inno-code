@@ -127,12 +127,12 @@ const drawer = on => root.classList.toggle('cartopen', on);
 $('#cartBtn').onclick = () => drawer(true); $('#cartClose').onclick = () => drawer(false);
 $('#scrim').addEventListener('click', () => drawer(false));
 addEventListener('keydown', e => e.key === 'Escape' && drawer(false));
-$('#checkout').onclick = async e => {
+$('#checkout').onclick = () => {
   if (!cart.length) return I.toast(I.t('empty'));
-  const b = e.currentTarget; b.classList.add('busy');
-  // TODO: اربط بـ fetch('/api/orders', {...}) أو صفحة الدفع
-  await new Promise(r => setTimeout(r, 1400));
-  b.classList.remove('busy'); cart = []; cartUI(); drawer(false); I.toast(I.t('sent'));
+  // لا نمسح السلة ولا ندّعي استلام طلب قبل ربط نقطة API حقيقية للطلبات.
+  I.toast(I.lang === 'ar'
+    ? 'السلة تعمل، لكن إرسال الطلب غير مفعّل بعد لأن الموقع لا يحتوي على خدمة طلبات أو دفع مربوطة.'
+    : 'Your cart works, but order submission is not enabled because no order/payment service is connected yet.');
 };
 
 /* card tilt */
@@ -143,7 +143,7 @@ $('#offers').addEventListener('pointermove', e => {
 $('#offers').addEventListener('pointerout', e => { const c = e.target.closest('.card'); if (c) { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); } });
 
 /* ===== 3D product models: one WebGL canvas, one viewport per card ===== */
-let R, items = [];
+let R, items = [], webglUnavailable = false;
 const PAL = { def:[0x3d7bff,0xffb02e,0x1b2a5c], clinic:[0x20c5b5,0xffffff,0x1f6fd1], food:[0xff6a3d,0xffc933,0x8a2f1a], sweets:[0xff6fb1,0xffd36b,0x7a3a1f], estate:[0x4f8cff,0xff8a3d,0x1d3a8a], bag:[0xa66bff,0xff4f9a,0x3a1d7a], edu:[0x2f6bff,0xffc933,0x14306e], gym:[0xff4040,0xffb02e,0x2a2a35], law:[0x8a5a2b,0xffc933,0x1d2a4a], car:[0xe6283c,0xcfd6e4,0x1a1d28], agency:[0xff4f9a,0x19d3a2,0x9a5cff], code:[0x3d7bff,0xff4f9a,0x19d3a2], monitor:[0x3d7bff,0x19d3a2,0x1a2248], phone:[0x9a5cff,0x19d3a2,0x1a1d33], video:[0xff3d5a,0xffc933,0x2a1a3a], mega:[0xff8a3d,0xffd23d,0xe6283c], chart:[0x19d3a2,0xffb02e,0x3d7bff], magnifier:[0x3d7bff,0xff4f9a,0x19d3a2], pharm:[0x19c37d,0xffffff,0x0d6b4a], ultra:[0xffb02e,0xff4f9a,0x6a3dff] };
 function model(kind) {
   const G = new THREE.Group(), mat = (c, m, r) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r });
@@ -178,16 +178,17 @@ function model(kind) {
   return G;
 }
 function refreshViews() {
-  if (!window.THREE) return;
+  if (!window.THREE || webglUnavailable) return;
+  try {
   if (!R) {
     R = new THREE.WebGLRenderer({ canvas: $('#views'), alpha: true, antialias: true }); R.autoClear = false;
-    R.setPixelRatio(Math.min(devicePixelRatio, 2));
+    R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     const size = () => R.setSize(innerWidth, innerHeight, false); addEventListener('resize', size); size();
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     (function loop() {
       if (!still) requestAnimationFrame(loop);
       if (document.hidden) return;
-      const W = innerWidth, H = innerHeight;
+      const H = innerHeight;
       R.setScissorTest(false); R.clear(); R.setScissorTest(true);
       items.forEach(it => {
         const r = it.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H || r.width < 2) return;
@@ -203,9 +204,16 @@ function refreshViews() {
     sc.add(new THREE.AmbientLight(0xffffff, .6)); const d = new THREE.DirectionalLight(0xfff1d6, 1.3); d.position.set(3, 4, 5); sc.add(d);
     const p = new THREE.PointLight(0xffffff, 1, 20); p.position.set(-4, -2, 3); sc.add(p); sc.add(m);
     m.rotation.set(.25, Math.random() * 6, 0); cam.position.set(0, .25, 4.7); cam.lookAt(0, 0, 0);
-    el.closest('.card').onpointerenter = () => it.hover = true; el.closest('.card').onpointerleave = () => it.hover = false;
+    const card = el.closest('.card');
+    if (card) { card.onpointerenter = () => it.hover = true; card.onpointerleave = () => it.hover = false; }
     return it;
   });
+  } catch (error) {
+    webglUnavailable = true;
+    console.warn('[InnoCode] 3D preview disabled; page controls remain available:', error);
+    const canvas = $('#views'); if (canvas) canvas.hidden = true;
+    R = null; items = [];
+  }
 }
 I.onLang(render);
 })();
