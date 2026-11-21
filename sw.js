@@ -1,8 +1,8 @@
-const CACHE = 'innocode-firebase-v6';
+const CACHE = 'innocode-firebase-v7';
 const ASSETS = [
   './', 'index.html', 'service.html', 'site.css', 'site.js', 'data.js',
   'firebase-config.js', 'client-auth.js', 'client-tracking.js', 'client-integration.js',
-  'icon.svg', 'char-idle.webp', 'char-eyes.webp', 'char-x.webp', 'char-ok.webp', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'
+  'icon.svg', 'char-idle.webp', 'char-eyes.webp', 'char-bad.webp', 'char-ok.webp', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'
 ];
 self.addEventListener('install', event => {
   self.skipWaiting();
