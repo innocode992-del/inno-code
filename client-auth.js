@@ -8,7 +8,7 @@ import {
   signInAnonymously, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile,
   onAuthStateChanged, signOut
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js';
-import { getFirestore, doc, setDoc, getDoc, serverTimestamp, collection, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
+import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = getApps().find(x => x.options.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig);
@@ -157,7 +157,7 @@ function canClose() { return mode === 'account' || choiceResolved || guestFlag()
 function updateAccountLabel(u) {
   const el = document.getElementById('accountAction');
   if (!el) return;
-  /* الاسم ثابت «حسابي» (بيترجم من site.js)، فمفيش داعي نغيّره هنا */ void u;
+  el.textContent = isMember(u) ? ('حسابي' + (u.displayName ? ' · ' + u.displayName : '')) : 'تسجيل الدخول / حسابي';
 }
 function setMode(u) {
   const member = isMember(u);
@@ -183,13 +183,6 @@ async function success(user, dbOk) {
   dbOk ? setNote('تم تسجيل الدخول بنجاح', 'ok') : setNote('تم الدخول، لكن تعذّر حفظ البيانات في قاعدة البيانات', 'err');
   await wait(dbOk ? 1300 : 2600);
   choiceResolved = true; flowBusy = false; setGuestFlag(false); setMode(user); hideGate(); resetForm();
-  goAccount();   // بعد الدخول بنجاح: ننقل العميل لصفحة «حسابي» على طول
-}
-const onAccountPage = () => /account(\.html)?$/.test(location.pathname);
-function goAccount() {
-  if (onAccountPage()) return;                       // لو هو أصلًا في «حسابي» الصفحة بتتحدّث لوحدها
-  root.classList.add('leaving');
-  setTimeout(() => { location.href = 'account.html'; }, 430);
 }
 function fail(err, msg) {
   flowBusy = false; setBusy(false); setState('bad');
@@ -373,7 +366,7 @@ onAuthStateChanged(auth, u => {
 });
 
 /* الضيف يتصفح بس: يتمنع من الشات والسلة والاختيار وإتمام الطلب (من غير ما نطلّع له شاشة تسجيل) */
-const protectedSelector = '[data-id], [data-rm], [data-talk], [data-fav], #checkout, #openChat, #chatForm, .add, #cartBtn';
+const protectedSelector = '[data-id], [data-rm], [data-talk], #checkout, #openChat, #chatForm, .add, #cartBtn';
 const GUEST_MSG = 'الميزة دي للأعضاء بس. سجّل دخولك من «حسابي»';
 document.addEventListener('click', e => {
   const target = e.target.closest(protectedSelector);
@@ -383,37 +376,8 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => {
   if (e.target.matches('#chatForm') && !isMember(auth.currentUser)) { e.preventDefault(); e.stopImmediatePropagation(); toast(GUEST_MSG); }
 }, true);
-document.getElementById('accountAction')?.addEventListener('click', () => {
-  if (onAccountPage()) { document.getElementById('closeMenu')?.click(); return; }
-  root.classList.add('leaving');
-  setTimeout(() => { location.href = 'account.html'; }, 430);
-});
-/* ---------- بيانات صفحة «حسابي» ---------- */
-async function getMyProfile() {
-  const u = auth.currentUser; if (!isMember(u)) return null;
-  let d = {};
-  try { const s = await getDoc(doc(db, 'customers', u.uid)); if (s.exists()) d = s.data(); } catch (e) { console.warn('[InnoCode account] profile read failed:', e); }
-  return { uid: u.uid, name: d.name || u.displayName || '', phone: d.phone || '', email: (authKind(u) === 'google' ? (u.email || d.email || '') : ''), kind: authKind(u), createdAt: d.createdAt || null };
-}
-async function getMyOrders() {
-  const u = auth.currentUser; if (!isMember(u)) return [];
-  const snap = await getDocs(query(collection(db, 'orders'), where('uid', '==', u.uid)));
-  const ms = v => v && v.toMillis ? v.toMillis() : 0;
-  return snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
-}
-async function saveMyPhone(raw) {
-  const u = auth.currentUser, info = phoneInfo(String(raw || ''));
-  if (!isMember(u) || authKind(u) === 'password') return { ok: false, msg: 'ده رقم دخولك ومش بيتعدّل من هنا' };
-  if (!info.ok) return { ok: false, msg: info.empty ? 'اكتب رقم الموبايل' : PHONE_MSG };
-  const ok = await saveCustomer(u, { name: u.displayName || '', phone: info.local, email: u.email || '', authType: authKind(u) }, false);
-  return ok ? { ok: true, phone: info.local } : { ok: false, msg: 'تعذّر الحفظ، جرّب تاني' };
-}
-function logout() {
-  setGuestFlag(false); choiceResolved = false; hideGate();
-  return signOut(auth).finally(() => { resetForm(); showGate(); });
-}
+document.getElementById('accountAction')?.addEventListener('click', () => { isMember(auth.currentUser) ? openAccount() : openLogin(); });
 window.InnoCodeAuth = {
-  getMyProfile, getMyOrders, saveMyPhone, logout, openLogin,
   auth, getUser: () => auth.currentUser, isMember: () => isMember(auth.currentUser),
   requireMember: () => { if (isMember(auth.currentUser)) return true; toast(GUEST_MSG); return false; },
   signOut: () => signOut(auth)
