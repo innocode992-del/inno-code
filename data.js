@@ -45,6 +45,14 @@ games: [
 ['ألعاب ويب 3D','لعبة تتفتح من المتصفح مباشرة من غير تحميل، ونقدر نحطها جوه موقعك.'],
 ['ألعاب تسويقية','عجلة حظ أو تحدي أو مسابقة بجوائز باسم علامتك، تجذب العملاء وتجمع بياناتهم.'],
 ['ألعاب تعليمية','ألعاب للأطفال والطلبة تشرح المعلومة بشكل ممتع وبشخصيات ثلاثية الأبعاد.']
+],
+video: [
+['فيديوهات إعلانية','فيديو قصير يعرّف بمنتجك أو خدمتك ويعرض أهم مميزاتها.'],
+['فيديو تعريفي للشركة','فيديو يقدّم شركتك ورسالتها وخدماتها بشكل احترافي.'],
+['موشن جرافيك','تحريك نصوص وأيقونات ورسوم لشرح فكرة أو خدمة.'],
+['مونتاج فيديو','مونتاج وترتيب اللقطات وإضافة العناوين والانتقالات.'],
+['فيديوهات السوشيال ميديا','محتوى فيديو رأسي مناسب لمنصات التواصل والمقاطع القصيرة.'],
+['عرض منتجات','فيديو يستعرض المنتج وتفاصيله ومميزاته بصريًا.']
 ]
 },
 en: {
@@ -91,6 +99,14 @@ games: [
 ['3D Web Games','A game that opens straight in the browser with no download, and can live inside your website.'],
 ['Marketing Games','A spin wheel, challenge or contest with prizes under your brand, to attract customers and collect leads.'],
 ['Educational Games','Games for kids and students that teach in a fun way with 3D characters.']
+],
+video: [
+['Promotional Videos','A short video introducing your product or service and its key features.'],
+['Company Profile Video','A polished video presenting your company, mission and services.'],
+['Motion Graphics','Animated text, icons and illustrations to explain an idea or service.'],
+['Video Editing','Editing and arranging footage with titles and transitions.'],
+['Social Media Videos','Vertical video content designed for social platforms and short-form feeds.'],
+['Product Showcase','A visual video showcasing a product, its details and features.']
 ]
 }
 };

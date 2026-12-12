@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+<defs>
+ <linearGradient id="goldA" x1="22" y1="22" x2="150" y2="212" gradientUnits="userSpaceOnUse"><stop stop-color="#fff0b8"/><stop offset=".32" stop-color="#d5a94f"/><stop offset=".7" stop-color="#936b2d"/><stop offset="1" stop-color="#f4d98d"/></linearGradient>
+ <linearGradient id="goldB" x1="220" y1="30" x2="70" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#fff1bd"/><stop offset=".45" stop-color="#b88a3e"/><stop offset="1" stop-color="#f1d48b"/></linearGradient>
+ <linearGradient id="silver" x1="72" y1="76" x2="168" y2="166" gradientUnits="userSpaceOnUse"><stop stop-color="#fff0b2"/><stop offset=".52" stop-color="#d5b46d"/><stop offset="1" stop-color="#a8adb8"/></linearGradient>
+ <linearGradient id="facet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".68"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<!-- Upper diagonal blades -->
+<path d="M27 20H91L124 93L101 111L27 20Z" fill="url(#goldA)" stroke="#f6df9c" stroke-width="2"/>
+<path d="M213 20H149L116 93L139 111L213 20Z" fill="url(#goldB)" stroke="#f6df9c" stroke-width="2"/>
+<!-- Side-facing blades -->
+<path d="M12 120L64 70V99L40 120L64 141V170L12 120Z" fill="url(#goldB)" stroke="#f6df9c" stroke-width="2"/>
+<path d="M228 120L176 70V99L200 120L176 141V170L228 120Z" fill="url(#goldA)" stroke="#f6df9c" stroke-width="2"/>
+<!-- Lower diagonal blades -->
+<path d="M27 220H91L124 147L101 129L27 220Z" fill="url(#goldB)" stroke="#f6df9c" stroke-width="2"/>
+<path d="M213 220H149L116 147L139 129L213 220Z" fill="url(#goldA)" stroke="#f6df9c" stroke-width="2"/>
+<!-- Faceted reflections -->
+<path d="M39 29L83 29L116 91L100 78Z" fill="url(#facet)"/>
+<path d="M201 29L157 29L124 91L140 78Z" fill="url(#facet)"/>
+<path d="M39 211L83 211L116 149L100 162Z" fill="url(#facet)"/>
+<path d="M201 211L157 211L124 149L140 162Z" fill="url(#facet)"/>
+<!-- Center plus / code mark -->
+<path d="M120 77V163M77 120H163" stroke="#14161b" stroke-width="19" stroke-linecap="square"/>
+<path d="M120 77V163M77 120H163" stroke="url(#silver)" stroke-width="10" stroke-linecap="square"/>
+<circle cx="120" cy="77" r="6" fill="#e8c779"/><circle cx="163" cy="120" r="6" fill="#aeb3bd"/>
+<circle cx="120" cy="163" r="6" fill="#aeb3bd"/><circle cx="77" cy="120" r="6" fill="#d8b46a"/>
+</svg>

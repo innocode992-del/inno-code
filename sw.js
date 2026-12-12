@@ -1,8 +1,8 @@
-const CACHE = 'innocode-firebase-v9';
+const CACHE = 'xpluscode-v4-logo-sequence';
 const ASSETS = [
   './', 'index.html', 'service.html', 'site.css', 'site.js', 'data.js', 'inno-bot.js',
   'firebase-config.js', 'client-auth.js', 'client-tracking.js', 'client-integration.js',
-  'icon.svg', 'char-idle.webp', 'char-eyes.webp', 'char-bad.webp', 'char-ok.webp', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'
+  'icon.svg', 'xplus-symbol.svg', 'xplus-logo.webp', 'apple-touch-icon.png', 'char-idle.webp', 'char-eyes.webp', 'char-bad.webp', 'char-ok.webp', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'manifest.webmanifest'
 ];
 self.addEventListener('install', event => {
   self.skipWaiting();

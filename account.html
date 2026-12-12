@@ -8,8 +8,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
-<meta name="description" content="InnoCode — حسابي: بياناتك ومفضلتك وطلباتك في مكان واحد.">
-<title>InnoCode | حسابي</title>
+<meta name="description" content="X Plus Code — حسابي: بياناتك ومفضلتك وطلباتك في مكان واحد.">
+<title>X Plus Code | حسابي</title>
 <link rel="stylesheet" href="site.css">
 <style>
 .bar{display:flex;align-items:center;gap:10px;width:min(720px,100% - 32px);margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 72px 0 0}
@@ -96,30 +96,30 @@ const I = INNO, $ = s => document.querySelector(s), root = document.documentElem
 
 /* ===== النصوص (عربي / English) ===== */
 Object.assign(I.U.ar, {
-  ac_title: 'حسابي', ac_hi: 'أهلًا بك في InnoCode', ac_saved: 'حسابك محفوظ',
+  ac_title: 'حسابي', ac_hi: 'أهلًا بك في X Plus Code', ac_saved: 'حسابك محفوظ',
   ac_gt: 'سجّل دخولك', ac_gs: 'اكتب اسمك ورقم موبايلك عشان تشوف بياناتك ومفضلتك وطلباتك.', ac_login: 'تسجيل الدخول',
   ac_data: 'بياناتي', ac_fav: 'المفضلة', ac_orders: 'طلباتي', ac_help: 'التعليمات', ac_logout: 'تسجيل الخروج',
   ac_name: 'الاسم', ac_phone: 'رقم الموبايل', ac_via: 'طريقة الدخول', ac_pw: 'اسم + رقم موبايل', ac_g: 'جوجل', ac_email: 'الإيميل', ac_joined: 'تاريخ الانضمام',
   ac_edit: 'تعديل', ac_save: 'حفظ', ac_cancel: 'إلغاء', ac_pkey: 'رقم موبايلك هو مفتاح دخولك، فمش بيتغيّر من هنا.', ac_psaved: 'تم حفظ الرقم', ac_noph: 'لسه مفيش رقم',
-  ac_fe: 'لسه مفيش مفضلة. دوس على القلب ♥ في أي فكرة وهتظهر هنا.', ac_oe: 'لسه مفيش طلبات. أول طلب من E-Shop هيظهر هنا.', ac_oerr: 'تعذّر تحميل الطلبات، جرّب تاني بعد شوية.', ac_load: 'جارٍ التحميل…',
+  ac_fe: 'لسه مفيش مفضلة. دوس على القلب ♥ في أي فكرة وهتظهر هنا.', ac_oe: 'لسه مفيش طلبات. أول طلب من قسم البرامج هيظهر هنا.', ac_oerr: 'تعذّر تحميل الطلبات، جرّب تاني بعد شوية.', ac_load: 'جارٍ التحميل…',
   ac_rm: 'إزالة', ac_new: 'جديد', ac_progress: 'قيد المتابعة', ac_done: 'تم', ac_cancelled: 'ملغي', ac_total: 'الإجمالي',
   ac_h1: 'اختار القسم اللي يناسبك من الصفحة الرئيسية وتصفّح الأفكار.',
   ac_h2: 'دوس على القلب ♥ في أي فكرة عشان تتحفظ في «المفضلة».',
-  ac_h3: 'في E-Shop ضيف للسلة وكمّل الطلب، وإينو بيسجّله ويوصل للفريق.',
+  ac_h3: 'في قسم البرامج ضيف للسلة وكمّل الطلب، وإينو بيسجّله ويوصل للفريق.',
   ac_h4: 'الفريق بيتواصل معاك على رقم موبايلك، وتتابع حالة طلبك من «طلباتي».',
   ac_h5: 'اسمك ورقم موبايلك هما مفتاح دخولك، فاحفظهم.', ac_ask: 'كلّم إينو'
 });
 Object.assign(I.U.en, {
-  ac_title: 'My Account', ac_hi: 'Welcome to InnoCode', ac_saved: 'Your account is saved',
+  ac_title: 'My Account', ac_hi: 'Welcome to X Plus Code', ac_saved: 'Your account is saved',
   ac_gt: 'Sign in', ac_gs: 'Enter your name and mobile number to see your details, favorites and orders.', ac_login: 'Sign in',
   ac_data: 'My details', ac_fav: 'Favorites', ac_orders: 'My orders', ac_help: 'Help', ac_logout: 'Sign out',
   ac_name: 'Name', ac_phone: 'Mobile', ac_via: 'Sign-in method', ac_pw: 'Name + mobile', ac_g: 'Google', ac_email: 'Email', ac_joined: 'Joined',
   ac_edit: 'Edit', ac_save: 'Save', ac_cancel: 'Cancel', ac_pkey: 'Your mobile number is your sign-in key, so it can\'t be changed here.', ac_psaved: 'Number saved', ac_noph: 'No number yet',
-  ac_fe: 'No favorites yet. Tap the heart ♥ on any idea and it will show up here.', ac_oe: 'No orders yet. Your first E-Shop order will appear here.', ac_oerr: 'Couldn\'t load your orders. Please try again shortly.', ac_load: 'Loading…',
+  ac_fe: 'No favorites yet. Tap the heart ♥ on any idea and it will show up here.', ac_oe: 'No orders yet. Your first software order will appear here.', ac_oerr: 'Couldn\'t load your orders. Please try again shortly.', ac_load: 'Loading…',
   ac_rm: 'Remove', ac_new: 'New', ac_progress: 'In progress', ac_done: 'Done', ac_cancelled: 'Cancelled', ac_total: 'Total',
   ac_h1: 'Pick a service from the home page and browse the ideas.',
   ac_h2: 'Tap the heart ♥ on any idea to save it to Favorites.',
-  ac_h3: 'In E-Shop add items to the cart and place the order. Inno records it and passes it to the team.',
+  ac_h3: 'In Software, add items to the cart and place your request. X Plus Code records it and passes it to the team.',
   ac_h4: 'The team contacts you on your mobile number, and you can follow your order in "My orders".',
   ac_h5: 'Your name and mobile number are your sign-in key. Keep them safe.', ac_ask: 'Ask Inno'
 });
@@ -190,7 +190,7 @@ function ordersHTML() {
 const helpHTML = () => `<ol class="help">${[1, 2, 3, 4, 5].map(n => `<li>${T('ac_h' + n)}</li>`).join('')}</ol><button class="cta help-cta" type="button" data-a="ask">${T('ac_ask')}</button>`;
 
 function render() {
-  document.title = 'InnoCode | ' + T('ac_title');
+  document.title = 'X Plus Code | ' + T('ac_title');
   const el = $('#acc'), m = isMember();
   if (!m) {
     el.innerHTML = `<h1>${T('ac_title')}</h1>
@@ -218,7 +218,7 @@ async function loadMember() {
   if (loadedUid === u.uid) return;
   loadedUid = u.uid; S.profile = null; S.orders = null; S.ordersErr = false;
   A().getMyProfile().then(p => { S.profile = p; render(); });
-  A().getMyOrders().then(o => { S.orders = o; render(); }).catch(e => { console.warn('[InnoCode account] orders:', e); S.ordersErr = true; S.orders = []; render(); });
+  A().getMyOrders().then(o => { S.orders = o; render(); }).catch(e => { console.warn('[X Plus Code account] orders:', e); S.ordersErr = true; S.orders = []; render(); });
 }
 
 /* ===== الأحداث ===== */

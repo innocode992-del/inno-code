@@ -147,3 +147,6 @@ html.menu .burger{opacity:0;pointer-events:none}
 .modal{background:rgba(13,13,16,.97)!important}
 .m{background:rgba(255,255,255,.1)}
 .m.me{background:var(--gold)}
+
+/* X Plus Code identity */
+.mini-mark-img{display:block;width:30px;height:30px;object-fit:contain;flex:none}

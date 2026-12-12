@@ -8,8 +8,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
-<meta name="description" content="InnoCode — شركة برمجة وتسويق رقمي: مواقع بمجسّمات 3D، ألعاب، إعلانات وأنظمة جاهزة لكل نشاط (E-Shop).">
-<title>InnoCode</title>
+<meta name="description" content="X Plus Code — برامج وألعاب وتسويق وصناعة فيديوهات رقمية.">
+<title>X Plus Code</title>
 <link rel="stylesheet" href="site.css">
 <style>
 .bar{display:flex;align-items:center;gap:10px;width:min(1100px,100% - 32px);margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 72px 0 0}
@@ -79,8 +79,8 @@ html.cartopen .scrim{opacity:1;pointer-events:auto}
 const I = INNO, $ = s => document.querySelector(s), root = document.documentElement;
 /* ===== المحتوى والأسعار كلها في data.js ===== */
 const TXT = {
-ar:{web:['موقعك','25 فكرة لموقعك: خطوط وأنيميشن ومجسّمات 3D وأكتر. اختار اللي يعجبك وكلّم المدير نحوّلها لموقعك.'],games:['ألعاب','بنعرف نعمل ألعاب. السعر مش ثابت لأن بنصمم موديلات 3D مخصوصة، فتكلم معانا.'],marketing:['إعلانات','التسويق هو شغلنا: تسويق عقاري وتسويق موقعك وإدارة حساباتك. اشرح للمدير هدفك ونحدد الخطة سوا.'],shop:['E-Shop','أفكار مواقع جاهزة لكل نشاط. اختار نظام نشاطك، أضفه للسلة واطلبه، والأسعار على قدّ أسعار السوق.']},
-en:{web:['Your Website','25 ideas for your site: fonts, animation, 3D models and more. Pick what you like and talk to the CEO.'],games:['Games','We build games. Pricing isn\'t fixed because we design custom 3D models, so talk to us.'],marketing:['Ads','Marketing is what we do: real estate, website and account management. Tell the CEO your goal and we plan together.'],shop:['E-Shop','Ready-made website ideas for every business. Pick your system, add it to the cart and order. Priced in line with the market.']}};
+ar:{web:['موقعك','25 فكرة لموقعك: خطوط وأنيميشن ومجسّمات 3D وأكتر. اختار اللي يعجبك وكلّم المدير نحوّلها لموقعك.'],games:['ألعاب','بنعرف نعمل ألعاب. السعر مش ثابت لأن بنصمم موديلات 3D مخصوصة، فتكلم معانا.'],marketing:['ماركتنج','التسويق هو شغلنا: تسويق عقاري وتسويق موقعك وإدارة حساباتك. اشرح للمدير هدفك ونحدد الخطة سوا.'],video:['فيديو','فيديوهات إعلانية وتعريفية، مونتاج وموشن جرافيك ومحتوى يناسب منصات التواصل.'],shop:['AI Shop','اختار الحل الذكي أو البرنامج المناسب، شوف تفاصيله وأضفه للسلة واطلبه من خلال الموقع.']},
+en:{web:['Your Website','25 ideas for your site: fonts, animation, 3D models and more. Pick what you like and talk to the CEO.'],games:['Games','We build games. Pricing isn\'t fixed because we design custom 3D models, so talk to us.'],marketing:['Marketing','Marketing is what we do: real estate, website and account management. Tell the CEO your goal and we plan together.'],video:['Video','Promotional and brand videos, editing, motion graphics and social-first content.'],shop:['AI Shop','Choose a smart solution or software product, review its details, add it to your cart and place your request.']}};
 const SV = {};
 ['ar','en'].forEach(L => {
   const t = TXT[L], d = SITE[L], talk = o => [o[0], o[1], null, null];
@@ -88,6 +88,7 @@ const SV = {};
     web: [t.web[0], t.web[1], d.web.map(talk)],
     games: [t.games[0], t.games[1], d.games.map(talk)],
     marketing: [t.marketing[0], t.marketing[1], d.marketing.map(talk)],
+    video: [t.video[0], t.video[1], d.video.map(talk)],
     shop: [t.shop[0], t.shop[1], PRODUCTS[L].map(p => {
       const ultra = p[3] === 'ultra';
       return [p[0], Array.isArray(p[1]) ? p[1].join(' · ') : p[1], ultra ? p[2] : p[2].map(x => x * 1000), p[3], ultra ? 1 : 0];
@@ -104,17 +105,18 @@ const find = id => { const [s, i] = id.split(':'); return SV[I.lang][s]?.[2][+i]
 
 function render() {
   const [title, intro, offers] = SV[I.lang][svcKey];
-  document.title = 'InnoCode | ' + title; $('#title').textContent = title; $('#intro').textContent = intro;
+  document.title = 'X Plus Code | ' + title; $('#title').textContent = title; $('#intro').textContent = intro;
   $('#note').hidden = svcKey !== 'shop'; $('#cartBtn').hidden = svcKey !== 'shop';
   const shop = svcKey === 'shop';
   const MODEL_SETS = {
     web: ['code','video','monitor','ultra','monitor','video','chart','agency','magnifier','phone','code','crm','edu','cart','phone','monitor','chart','phone','video','ultra','chart','estate','video','crm','magnifier'],
     games: ['gamepad','gamepad','gamepad','gamepad','gamepad'],
     marketing: ['estate','magnifier','crm','mega','clinic','food','bag','chart'],
+    video: ['video','video','video','video','video','video'],
     shop: []
   };
-  const WHY = { ar: { web: ['25 فكرة جاهزة للتنفيذ', 'تصميم على هوية نشاطك', 'اختار وركّب أكتر من فكرة'], games: ['موديلات 3D مخصوصة لفكرتك', 'نحدد المراحل والسعر سوا', 'تواصل مباشر مع المدير'], marketing: ['خطة على حسب هدفك', 'تقرير واضح لكل جنيه', 'محتوى وإعلانات في مكان واحد'] },
-    en: { web: ['25 ready-to-build ideas', 'Designed around your brand', 'Pick and combine ideas'], games: ['Custom 3D models for your idea', 'We scope levels and price together', 'Direct line to the CEO'], marketing: ['A plan built around your goal', 'A clear report for every pound', 'Content and ads in one place'] } };
+  const WHY = { ar: { web: ['25 فكرة جاهزة للتنفيذ', 'تصميم على هوية نشاطك', 'اختار وركّب أكتر من فكرة'], games: ['موديلات 3D مخصوصة لفكرتك', 'نحدد المراحل والسعر سوا', 'تواصل مباشر مع المدير'], marketing: ['خطة على حسب هدفك', 'تقرير واضح لكل جنيه', 'محتوى وإعلانات في مكان واحد'], video: ['فيديو مصمم لهدفك', 'مونتاج وموشن جرافيك', 'محتوى مناسب للسوشيال'] },
+    en: { web: ['25 ready-to-build ideas', 'Designed around your brand', 'Pick and combine ideas'], games: ['Custom 3D models for your idea', 'We scope levels and price together', 'Direct line to the CEO'], marketing: ['A plan built around your goal', 'A clear report for every pound', 'Content and ads in one place'], video: ['Videos built around your goal', 'Editing and motion graphics', 'Social-ready content'] } };
   const why = shop ? [I.t('w1'), I.t('w2'), I.t('w3')] : WHY[I.lang][svcKey];
   document.querySelectorAll('.why li').forEach((li, k) => li.textContent = why[k]); $('.why').hidden = false;
   $('#offers').innerHTML = offers.map((o, i) => {
@@ -255,7 +257,7 @@ function refreshViews() {
   });
   } catch (error) {
     webglUnavailable = true;
-    console.warn('[InnoCode] 3D preview disabled; page controls remain available:', error);
+    console.warn('[X Plus Code] 3D preview disabled; page controls remain available:', error);
     const canvas = $('#views'); if (canvas) canvas.hidden = true;
     R = null; items = [];
   }

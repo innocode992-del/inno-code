@@ -1,4 +1,4 @@
-/* InnoCode — إينو: مساعد الشات الذكي (بيرد في لحظتها من غير سيرفر).
+/* X Plus Code — إينو: مساعد الشات الذكي (بيرد في لحظتها من غير سيرفر).
    كل المعلومات اللي بيرد منها موجودة في الملف ده (قاعدة المعرفة KB) + data.js (الأقسام والأسعار).
    عدّل الردود من هنا، وعدّل رقم الواتساب من FACTS. */
 (() => {
@@ -9,7 +9,7 @@ const $ = s => document.querySelector(s);
 const FACTS = {
   whatsapp: '201009922926',      // الرقم الدولي بدون + وبدون أصفار
   phoneShow: '01009922926',      // الرقم زي ما بيظهر للعميل
-  name: 'InnoCode'
+  name: 'X Plus Code'
 };
 
 /* ===== أدوات النص ===== */
@@ -99,12 +99,12 @@ function itemAnswer(x, L) {
   if (x.sec === 'shop') {
     if (x.ultra) return {
       text: ar ? `${x.name}: ${x.feat[0]}\nالسعر مبدئياً من ${priceRange(x, L)} ${cur(L)} حسب النطاق.` : `${x.name}: ${x.feat[0]}\nIndicative price ${priceRange(x, L)} ${cur(L)} depending on scope.`,
-      links: [{ t: ar ? 'افتح E-Shop' : 'Open E-Shop', href: SHOP }]
+      links: [{ t: ar ? 'افتح قسم البرامج' : 'Open Software', href: SHOP }]
     };
     return {
       text: ar ? `عندنا نظام جاهز لـ«${x.name}» فيه:\n• ${x.feat.join('\n• ')}\nالسعر مبدئياً من ${priceRange(x, L)} ${cur(L)}، والسعر النهائي بيتحدد حسب الفروع والمستخدمين والتكاملات.`
         : `We have a ready system for ${x.name}:\n• ${x.feat.join('\n• ')}\nIndicative price ${priceRange(x, L)} ${cur(L)}; the final price depends on branches, users and integrations.`,
-      links: [{ t: ar ? 'افتح E-Shop وضيفه للسلة' : 'Open E-Shop and add it', href: SHOP }]
+      links: [{ t: ar ? 'افتح قسم البرامج وضيفه للسلة' : 'Open Software and add it', href: SHOP }]
     };
   }
   const note = {
@@ -122,12 +122,12 @@ const nShop = () => (window.PRODUCTS?.ar || []).filter(p => p[3] !== 'ultra').le
 const KB = [
 { id: 'about', lab: ['مين إنتو؟', 'Who are you?'], c: ['services', 'why'],
   k: ['مين انتو', 'مين انتوا', 'انتو مين', 'عن الشركه', 'الشركه دي', 'انكود', 'انوكود', 'اينو كود', 'innocode', 'inno code', 'about', 'who are you', 'your company', 'what is innocode'],
-  ar: 'InnoCode شركة برمجة وتسويق رقمي. بنعمل مواقع بمجسّمات 3D وحركات احترافية، وألعاب، وحملات إعلانية، وأنظمة جاهزة لكل نشاط في الـ E-Shop. شغلنا إننا نوصّل نشاطك لعملاء أكتر وبشكل يليق بيه.',
-  en: 'InnoCode is a software and digital-marketing company. We build websites with 3D models and polished motion, games, ad campaigns, and ready-made systems for every business in the E-Shop.' },
-{ id: 'services', lab: ['خدماتكم إيه؟', 'Your services'], c: ['web', 'games', 'marketing', 'shop'],
+  ar: 'X Plus Code شركة برمجة وتسويق رقمي. بنعمل برامج وأنظمة، وألعاب، وحملات تسويقية، وفيديوهات إعلانية وتعريفية. شغلنا نحول فكرتك لحل رقمي يليق بيها.',
+  en: 'X Plus Code is a software and digital-marketing company. We build software systems, games, marketing campaigns, and promotional or company videos.' },
+{ id: 'services', lab: ['خدماتكم إيه؟', 'Your services'], c: ['marketing', 'games', 'shop', 'video'],
   k: ['خدمات', 'خدماتكم', 'بتعملو', 'بتقدمو', 'بتشتغلو', 'شغلكم', 'عندكم ايه', 'ايه اللي عندكم', 'services', 'what do you do', 'what do you offer', 'offer'],
-  ar: () => `بنقدّم 4 أقسام:\n• موقعك: 25 فكرة لموقعك (خطوط، أنيميشن، مجسّمات 3D، شات، حجز، سلة وغيرها).\n• ألعاب: ألعاب تفاعلية بموديلات 3D مخصوصة لفكرتك.\n• إعلانات: تسويق عقاري، إدارة سوشيال، إعلانات ممولة وتقارير أداء.\n• E-Shop: أنظمة جاهزة لـ${nShop()} نشاط (عيادات، مطاعم، جيمات، عقارات وغيرها).\nقولي نشاطك إيه وأنا أرشحلك الأنسب.`,
-  en: () => `We have 4 sections:\n• Your Website: 25 ideas (fonts, animation, 3D, chat, booking, cart…).\n• Games: interactive games with custom 3D models.\n• Ads: real-estate marketing, social media, paid ads and reports.\n• E-Shop: ready systems for ${nShop()} business types.\nTell me your business and I will suggest the best fit.` },
+  ar: () => `بنقدّم 4 أقسام رئيسية:\n• ماركتنج: تسويق وإعلانات وإدارة حسابات.\n• ألعاب: ألعاب تفاعلية بموديلات 3D مخصوصة لفكرتك.\n• برامج: أنظمة جاهزة لـ${nShop()} نشاط (عيادات، مطاعم، جيمات، عقارات وغيرها).\n• فيديو: فيديوهات إعلانية وتعريفية ومونتاج وموشن جرافيك.\nقولي محتاج إيه وأنا أوجهك للقسم المناسب.`,
+  en: () => `We have 4 main sections:\n• Marketing: campaigns and social account management.\n• Games: interactive games with custom 3D models.\n• Software: ready-made systems for ${nShop()} business types.\n• Video: promotional videos, editing and motion graphics.\nTell me what you need and I will point you to the right section.` },
 { id: 'web', lab: ['موقع لشركتي', 'A website'], c: ['threed', 'price', 'order'],
   k: ['موقع', 'مواقع', 'موقعي', 'موقعك', 'تصميم موقع', 'عايز موقع', 'عاوز موقع', 'website', 'web site', 'web design', 'landing', 'site'],
   ar: 'قسم «موقعك» فيه 25 فكرة تختار منها اللي يعجبك: خطوط عربي وإنجليزي، أنيميشن دخول وخروج، مجسّم 3D لمنتجك، خلفية 3D متحركة، تأثير زجاجي، شات مباشر، حجز مواعيد، سلة وطلب أونلاين، تسجيل دخول بجوجل، لوحة تحكم وغيرها. تختار وتكلّم المدير ونحوّلها لموقعك.',
@@ -151,24 +151,24 @@ const KB = [
   k: ['مواقع التواصل', 'وسائل التواصل', 'التواصل الاجتماعي', 'سوشيال ميديا', 'سوشيال', 'فيسبوك', 'فيس بوك', 'انستجرام', 'انستا', 'تيك توك', 'تيكتوك', 'سناب', 'بوستات', 'social', 'facebook', 'instagram', 'tiktok', 'snapchat'],
   ar: 'بندير حسابات فيسبوك وإنستجرام وتيك توك وسناب: محتوى ونشر وردود على العملاء. وممكن نضيف عليها إعلانات ممولة وتقرير أداء بيوضّح النتيجة.',
   en: 'We manage Facebook, Instagram, TikTok and Snapchat accounts: content, posting and replies, with optional paid ads and a performance report.' },
-{ id: 'shop', lab: ['E-Shop', 'E-Shop'], c: ['price', 'order'],
+{ id: 'shop', lab: ['برامج وأنظمة', 'Software systems'], c: ['price', 'order'],
   k: ['e shop', 'eshop', 'اي شوب', 'ايشوب', 'شوب', 'متجر', 'متاجر', 'نظام جاهز', 'انظمه جاهزه', 'جاهز', 'shop', 'store', 'ready made', 'ready system'],
-  ar: () => `E-Shop فيه أفكار مواقع وأنظمة جاهزة لـ${nShop()} نشاط. بتختار نظام نشاطك، تضيفه للسلة وتطلبه، والأسعار على قدّ أسعار السوق. لو نشاطك مش موجود فيه عندنا نظام «ألترا» مخصص بالكامل لمؤسستك.`,
-  en: () => `The E-Shop has ready-made website systems for ${nShop()} business types. Pick yours, add it to the cart and order. Prices are in line with the market, and "Ultra" is a fully custom system if yours isn't listed.`,
-  links: [{ t: 'افتح E-Shop', te: 'Open E-Shop', href: SHOP }] },
+  ar: () => `قسم البرامج فيه أنظمة جاهزة لـ${nShop()} نشاط. بتختار نظام نشاطك، تضيفه للسلة وتطلبه، والأسعار على قدّ أسعار السوق. لو نشاطك مش موجود فيه عندنا نظام «ألترا» مخصص بالكامل لمؤسستك.`,
+  en: () => `The Software section has ready-made systems for ${nShop()} business types. Pick yours, add it to the cart and order. Prices are in line with the market, and "Ultra" is a fully custom system if yours isn't listed.`,
+  links: [{ t: 'افتح قسم البرامج', te: 'Open Software', href: SHOP }] },
 { id: 'price', lab: ['الأسعار', 'Prices'], c: ['haggle', 'shop', 'order'],
   k: ['بكام', 'بكم', 'سعر', 'اسعار', 'الاسعار', 'تكلفه', 'تكاليف', 'كام', 'ثمن', 'ميزانيه', 'price', 'prices', 'pricing', 'cost', 'how much', 'budget', 'fees', 'rates'],
-  ar: () => { const [a, b] = minMax(); return `أنظمة E-Shop الجاهزة بتبدأ من ${money(a * 1000, 'ar')} جنيه (زي الحلويات والكافيهات) وتوصل لـ${money(b * 1000, 'ar')} جنيه للأنشطة الكبيرة زي المولات. نظام «ألترا» المخصص بالكامل من ${money(100000, 'ar')} لـ${money(500000, 'ar')} جنيه.\nأما المواقع والإعلانات والألعاب فالسعر بيتحدد حسب فكرتك وهدفك، مفيش سعر ثابت لأن كل مشروع مختلف.\nالأسعار مبدئية والمدير بيأكد لك السعر النهائي. قولي نشاطك وأقولك التقدير.`; },
-  en: () => { const [a, b] = minMax(); return `Ready E-Shop systems start from ${money(a * 1000, 'en')} EGP (e.g. sweet shops, cafés) up to ${money(b * 1000, 'en')} EGP for large businesses like malls. "Ultra" custom systems run ${money(100000, 'en')} – ${money(500000, 'en')} EGP.\nWebsites, ads and games are priced by your idea and goal, since every project is different.\nPrices are indicative and the CEO confirms the final price. Tell me your business for an estimate.`; } },
+  ar: () => { const [a, b] = minMax(); return `البرامج الجاهزة بتبدأ من ${money(a * 1000, 'ar')} جنيه (زي الحلويات والكافيهات) وتوصل لـ${money(b * 1000, 'ar')} جنيه للأنشطة الكبيرة زي المولات. نظام «ألترا» المخصص بالكامل من ${money(100000, 'ar')} لـ${money(500000, 'ar')} جنيه.\nأما المواقع والإعلانات والألعاب فالسعر بيتحدد حسب فكرتك وهدفك، مفيش سعر ثابت لأن كل مشروع مختلف.\nالأسعار مبدئية والمدير بيأكد لك السعر النهائي. قولي نشاطك وأقولك التقدير.`; },
+  en: () => { const [a, b] = minMax(); return `Ready-made software systems start from ${money(a * 1000, 'en')} EGP (e.g. sweet shops, cafés) up to ${money(b * 1000, 'en')} EGP for large businesses like malls. "Ultra" custom systems run ${money(100000, 'en')} – ${money(500000, 'en')} EGP.\nWebsites, ads and games are priced by your idea and goal, since every project is different.\nPrices are indicative and the CEO confirms the final price. Tell me your business for an estimate.`; } },
 { id: 'haggle', lab: ['فيه خصم؟', 'Any discount?'], c: ['boss'], offer: true,
   k: ['غالي', 'غاليه', 'خصم', 'تخفيض', 'اقل سعر', 'ارخص', 'تفاصل', 'عرض خاص', 'discount', 'expensive', 'cheaper', 'negotiate', 'offer'],
   ar: 'الأسعار مبدئية وبتتحدد حسب النطاق والتفاصيل. كل ما توضّح احتياجك أكتر السعر بيبقى أدق، والاتفاق على السعر النهائي والعروض بيتم مع المدير مباشرة.',
   en: 'Prices are indicative and depend on scope. The clearer your needs, the more accurate the price, and the final price and any offers are agreed with the CEO directly.' },
 { id: 'order', lab: ['أطلب إزاي؟', 'How do I order?'], c: ['payment', 'time'], offer: true,
   k: ['اطلب', 'اطلبه', 'اشتري', 'شراء', 'السله', 'اسلوب الطلب', 'ازاي ابدا', 'ابدا ازاي', 'اتعاقد', 'تعاقد', 'order', 'buy', 'purchase', 'cart', 'how to start', 'get started', 'checkout'],
-  ar: 'سهلة: 1) ادخل E-Shop واختار نظام نشاطك وضيفه للسلة. 2) دوس «إتمام الطلب» وهيتنقل طلبك هنا في الشات. 3) أنا أراجعه معاك وأبعتلك أرقام التواصل، وتكمل مع المدير على واتساب ويكون طلبك مكتوب جاهز. وللمواقع والإعلانات والألعاب اضغط «اطلب عرض سعر» على الفكرة اللي عجبتك.',
-  en: 'Easy: 1) Open the E-Shop, pick your business system and add it to the cart. 2) Press "Place order" and your order moves here to the chat. 3) I review it with you and send our contact, and you continue with the CEO on WhatsApp with your order already written. For websites, ads and games tap "Request a quote" on the idea you like.',
-  links: [{ t: 'افتح E-Shop', te: 'Open E-Shop', href: SHOP }] },
+  ar: 'سهلة: 1) ادخل قسم البرامج واختار نظام نشاطك وضيفه للسلة. 2) دوس «إتمام الطلب» وهيتنقل طلبك هنا في الشات. 3) أنا أراجعه معاك وأبعتلك أرقام التواصل، وتكمل مع المدير على واتساب ويكون طلبك مكتوب جاهز. وللمواقع والإعلانات والألعاب اضغط «اطلب عرض سعر» على الفكرة اللي عجبتك.',
+  en: 'Easy: 1) Open Software, pick your business system and add it to the cart. 2) Press "Place order" and your order moves here to the chat. 3) I review it with you and send our contact, and you continue with the CEO on WhatsApp with your order already written. For websites, ads and games tap "Request a quote" on the idea you like.',
+  links: [{ t: 'افتح قسم البرامج', te: 'Open Software', href: SHOP }] },
 { id: 'payment', lab: ['الدفع', 'Payment'], c: ['time', 'boss'], offer: true,
   k: ['دفع', 'ادفع', 'فيزا', 'كاش', 'فودافون كاش', 'انستاباي', 'تحويل', 'تقسيط', 'اقساط', 'عربون', 'مقدم', 'payment', 'pay', 'visa', 'card', 'installments', 'deposit', 'invoice'],
   ar: 'الدفع الإلكتروني مش متفعّل على الموقع دلوقتي. طريقة الدفع والمقدّم والتقسيط بتتفق عليها مع المدير على واتساب بعد ما تراجعوا الطلب والتفاصيل.',
@@ -219,10 +219,11 @@ const KB = [
   en: 'The CEO will show you examples of our projects directly. To see our capabilities yourself, the 3D models and ideas in the sections here are a sample of our work.' },
 { id: 'demo', lab: ['أشوف تجربة', 'See a demo'], c: ['threed', 'shop'],
   k: ['تجربه', 'ديمو', 'اشوف', 'اجرب', 'معاينه', 'demo', 'trial', 'preview', 'try'],
-  ar: 'أحسن تجربة إنك تتفرج على الأقسام: كل فكرة ليها مجسّم 3D بيلف، وتقدر تلمسه أو تحركه بالماوس. ابدأ من E-Shop أو أفكار الموقع.',
-  en: 'The best demo is browsing the sections: every idea has a 3D model you can rotate by touch or mouse. Start with the E-Shop or the website ideas.',
-  links: [{ t: 'افتح E-Shop', te: 'Open E-Shop', href: SHOP }, { t: 'أفكار الموقع', te: 'Website ideas', href: 'service.html?s=web' }] },
-{ id: 'why', lab: ['ليه إنتو؟', 'Why InnoCode?'], c: ['portfolio', 'price'],
+  ar: 'أحسن تجربة إنك تتفرج على الأقسام: كل فكرة ليها مجسّم 3D بيلف، وتقدر تلمسه أو تحركه بالماوس. ابدأ من قسم البرامج أو أفكار الموقع.',
+  en: 'The best demo is browsing the sections: every idea has a 3D model you can rotate by touch or mouse. Start with the Software section or website ideas.',
+  links: [{ t: 'افتح قسم البرامج', te: 'Open Software', href: SHOP }, { t: 'أفكار الموقع', te: 'Website ideas', href: 'service.html?s=web' }] },
+{ id: 'video', lab: ['فيديو ومونتاج', 'Video & editing'], c: ['marketing', 'boss'], k: ['فيديو', 'فيديوهات', 'مونتاج', 'موشن جرافيك', 'اعلان فيديو', 'video', 'videos', 'editing', 'motion graphics', 'reel'], ar: 'قسم الفيديو بيقدّم فيديوهات إعلانية وتعريفية، موشن جرافيك، مونتاج ومحتوى مناسب للسوشيال ميديا.', en: 'Our video section covers promotional and company videos, motion graphics, editing and social-first content.', links: [{ t: 'افتح قسم الفيديو', te: 'Open video services', href: 'service.html?s=video' }] },
+{ id: 'why', lab: ['ليه إنتو؟', 'Why X Plus Code?'], c: ['portfolio', 'price'],
   k: ['ليه انتو', 'ايه يميزكم', 'ايه المميز', 'ليه اختارك', 'ايه الفرق', 'مميزات', 'why you', 'why choose', 'what makes you', 'advantages', 'different'],
   ar: 'بنجمع بين الشكل والسرعة: مجسّمات 3D وحركة ناعمة بلا تأخير، وبنظبط كل حاجة على نشاطك بدل قالب واحد للكل، وبنبني بنية قابلة للتوسع، وبتكلّم المدير مباشرة في أي وقت.',
   en: 'We combine looks and speed: 3D models and smooth zero-lag motion, everything tailored to your business instead of one template for all, a scalable architecture, and direct access to the CEO.' },
@@ -230,7 +231,7 @@ const KB = [
   k: ['مخصص', 'مخصوص', 'من الصفر', 'مؤسسه', 'شركه كبيره', 'erp', 'custom', 'bespoke', 'enterprise', 'from scratch'],
   ar: 'لو نشاطك محتاج حاجة مخصوصة، نظام «ألترا» هو الحل: نظام مخصص بالكامل لمؤسستك، بتتكلم مع المدير مباشرة ونحدد النطاق سوا.',
   en: 'If your business needs something bespoke, "Ultra" is the answer: a fully custom system for your organization, scoped together with the CEO.',
-  links: [{ t: 'افتح E-Shop', te: 'Open E-Shop', href: SHOP }] },
+  links: [{ t: 'افتح قسم البرامج', te: 'Open Software', href: SHOP }] },
 { id: 'place', lab: ['العنوان والمواعيد', 'Address & hours'], c: ['boss'],
   k: ['عنوان', 'فين مكانكم', 'مكانكم', 'مقر', 'فرع', 'مواعيد العمل', 'ساعات العمل', 'بتفتحو', 'address', 'location', 'where are you', 'office', 'opening hours', 'working hours'],
   ar: 'عنوان الشركة ومواعيد العمل هيبعتهم لك المدير مع أرقام التواصل.', en: 'The CEO will send you our address and working hours along with our contact details.', offer: true },
@@ -240,8 +241,8 @@ const KB = [
   en: 'Sorry about that, we will sort it out. Tell me exactly what happened, and if you want the CEO to follow it up directly I can send you our contact.', offer: true },
 { id: 'bot', lab: ['إنت بوت؟', 'Are you a bot?'], c: ['services', 'boss'],
   k: ['انت بوت', 'بوت', 'روبوت', 'ذكاء اصطناعي', 'انسان', 'حد حقيقي', 'اينو', 'bot', 'robot', 'are you real', 'human', 'ai assistant', 'chatgpt'],
-  ar: 'أنا إينو، مساعد InnoCode الذكي. برد عليك في لحظتها على أي سؤال عن الخدمات والأسعار والطلب، ولو محتاج تتكلم مع إنسان المدير موجود على واتساب.',
-  en: 'I am Inno, the InnoCode smart assistant. I answer instantly about services, prices and ordering, and if you want a human, the CEO is on WhatsApp.' }
+  ar: 'أنا إينو، مساعد X Plus Code الذكي. برد عليك في لحظتها على أي سؤال عن الخدمات والأسعار والطلب، ولو محتاج تتكلم مع إنسان المدير موجود على واتساب.',
+  en: 'I am Inno, the X Plus Code smart assistant. I answer instantly about services, prices and ordering, and if you want a human, the CEO is on WhatsApp.' }
 ];
 const byId = Object.fromEntries(KB.map(e => [e.id, e]));
 KB.push({ id: 'boss', lab: ['كلّم المدير', 'Talk to the CEO'] });
@@ -293,8 +294,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 /* ===== رسالة الواتساب (بتتكتب لوحدها بالطلب وبالأسئلة) ===== */
 function waLink() {
   const c = ctx(), L = lang(), ar = L === 'ar';
-  const L1 = [ar ? 'أهلاً InnoCode 👋' : 'Hello InnoCode 👋', (c.name ? (ar ? `أنا ${c.name}. ` : `I'm ${c.name}. `) : '') + (ar ? 'بتواصل معاكم من الموقع.' : 'I am contacting you from the website.')];
-  if (c.order) L1.push('', (ar ? 'طلبي من E-Shop:' : 'My E-Shop order:'), ...c.order.lines.map((x, i) => `${i + 1}. ${x}`), (ar ? 'الإجمالي (يبدأ من): ' : 'Total (from): ') + c.order.total);
+  const L1 = [ar ? 'أهلاً X Plus Code 👋' : 'Hello X Plus Code 👋', (c.name ? (ar ? `أنا ${c.name}. ` : `I'm ${c.name}. `) : '') + (ar ? 'بتواصل معاكم من الموقع.' : 'I am contacting you from the website.')];
+  if (c.order) L1.push('', (ar ? 'طلبي من البرامج:' : 'My Software order:'), ...c.order.lines.map((x, i) => `${i + 1}. ${x}`), (ar ? 'الإجمالي (يبدأ من): ' : 'Total (from): ') + c.order.total);
   if (c.topics.length) L1.push('', (ar ? 'مهتم بـ: ' : 'Interested in: ') + c.topics.slice(-4).join(ar ? '، ' : ', '));
   if (c.asked.length) L1.push('', (ar ? 'اللي سألت عنه:' : 'What I asked:'), ...c.asked.slice(-3).map(q => '- ' + q));
   return `https://wa.me/${FACTS.whatsapp}?text=${encodeURIComponent(L1.join('\n').slice(0, 1400))}`;
@@ -352,7 +353,7 @@ function reply(raw, forced) {
     return o;
   }
   if (first && hasAny(n, GREET)) {
-    return [{ text: ar ? `أهلاً بيك في InnoCode! 👋${c.name ? ' يا ' + c.name : ''}\nأنا إينو، بجاوبك في لحظتها عن خدماتنا وأسعارنا وطريقة الطلب. تحب نبدأ بإيه؟` : `Welcome to InnoCode! 👋\nI am Inno. I answer instantly about our services, prices and ordering. Where shall we start?`,
+    return [{ text: ar ? `أهلاً بيك في X Plus Code! 👋${c.name ? ' يا ' + c.name : ''}\nأنا إينو، بجاوبك في لحظتها عن خدماتنا وأسعارنا وطريقة الطلب. تحب نبدأ بإيه؟` : `Welcome to X Plus Code! 👋\nI am Inno. I answer instantly about our services, prices and ordering. Where shall we start?`,
       chips: ['services', 'price', 'shop', 'marketing'].map(id => ({ t: byId[id].lab[ar ? 0 : 1], id })) }];
   }
 
@@ -417,7 +418,7 @@ function order(o) {
   const L = lang(), ar = L === 'ar', c = ctx();
   c.order = { lines: o.lines.map(x => `${x.name} — ${x.price}`), total: o.total };
   c.lines = o.lines.map(x => x.name); o.lines.forEach(x => addTopic(x.name));
-  const text = (ar ? 'عايز أطلب من E-Shop:\n' : 'I would like to order from the E-Shop:\n') + c.order.lines.map((x, i) => `${i + 1}. ${x}`).join('\n') + '\n' + (ar ? 'الإجمالي (يبدأ من): ' : 'Total (from): ') + o.total;
+  const text = (ar ? 'عايز أطلب من قسم البرامج:\n' : 'I would like to order from Software:\n') + c.order.lines.map((x, i) => `${i + 1}. ${x}`).join('\n') + '\n' + (ar ? 'الإجمالي (يبدأ من): ' : 'Total (from): ') + o.total;
   if (typeof window.INNO_LOG === 'function') { try { Promise.resolve(window.INNO_LOG(text)).catch(() => {}); } catch (e) {} }
   if (typeof window.INNO_ORDER === 'function') { try { Promise.resolve(window.INNO_ORDER({ lines: o.lines, total: o.total, lang: L })).catch(() => {}); } catch (e) {} }
   c.n++; c.offered = (c.offered || 0) + 1; c.lastOffer = c.n; c.awaiting = 'contact';

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // Inno Code UI. All API secrets stay inside Vercel serverless functions.
+  // X Plus Code UI. All API secrets stay inside Vercel serverless functions.
   const $ = (id) => document.getElementById(id);
   const KEYS = { chats: 'inno_code_design_chats_v1', theme: 'inno_code_design_theme_v1' };
   const MAX_FILES = 4;
@@ -118,7 +118,7 @@
     article.className = `message ${role}`;
     const avatar = document.createElement('div'); avatar.className = 'message-avatar'; avatar.textContent = role === 'user' ? 'أنت' : 'IN';
     const body = document.createElement('div'); body.className = 'message-body';
-    const name = document.createElement('div'); name.className = 'message-name'; name.textContent = role === 'user' ? 'أنت' : 'Inno Code';
+    const name = document.createElement('div'); name.className = 'message-name'; name.textContent = role === 'user' ? 'أنت' : 'X Plus Code';
     const bubble = document.createElement('div'); bubble.className = 'message-bubble'; bubble.textContent = content;
     body.append(name, bubble);
     appendAttachmentLabels(body, attachments);
@@ -291,7 +291,7 @@
       ui.status.textContent = data.configured ? 'مفتاح Gemini مُضاف' : 'مفتاح Gemini غير مضاف';
       ui.status.classList.toggle('api-connected', Boolean(data.configured));
     } catch {
-      ui.status.textContent = 'تعذر فحص إعدادات Inno Code';
+      ui.status.textContent = 'تعذر فحص إعدادات X Plus Code';
       ui.status.classList.remove('api-connected');
     }
   }
@@ -361,7 +361,7 @@
   function startRecording() {
     if (isRecording) { stopRecording(); return; }
     if (!window.isSecureContext) {
-      showToast('لازم تفتح Inno Code من رابط HTTPS عشان المتصفح يسمح باستخدام الميكروفون.', 6000);
+      showToast('لازم تفتح X Plus Code من رابط HTTPS عشان المتصفح يسمح باستخدام الميكروفون.', 6000);
       return;
     }
 
@@ -549,7 +549,7 @@
     const printWindow = window.open('', '_blank');
     if (!printWindow) { showToast('اسمح بفتح النوافذ المنبثقة لحفظ الرد PDF.'); return; }
     printWindow.document.open();
-    printWindow.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Inno Code</title><style>body{font-family:Arial,sans-serif;direction:rtl;text-align:right;white-space:pre-wrap;line-height:1.9;padding:32px;color:#202333}h1{font-size:20px;margin-bottom:24px}@media print{body{padding:0}}</style></head><body><h1>Inno Code</h1><main>${escapeHtml(content)}</main><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);
+    printWindow.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>X Plus Code</title><style>body{font-family:Arial,sans-serif;direction:rtl;text-align:right;white-space:pre-wrap;line-height:1.9;padding:32px;color:#202333}h1{font-size:20px;margin-bottom:24px}@media print{body{padding:0}}</style></head><body><h1>X Plus Code</h1><main>${escapeHtml(content)}</main><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);
     printWindow.document.close();
   }
 

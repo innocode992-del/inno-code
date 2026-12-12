@@ -26,16 +26,16 @@
   window.addEventListener('appinstalled', () => {
     installPrompt = null;
     setButtons('تم التثبيت', true);
-    notify('تم تثبيت Inno Code على جهازك.');
+    notify('تم تثبيت X Plus Code على جهازك.');
   });
 
   async function installApp() {
-    if (isStandalone()) { notify('Inno Code مثبت بالفعل على جهازك.'); return; }
+    if (isStandalone()) { notify('X Plus Code مثبت بالفعل على جهازك.'); return; }
     if (installPrompt) {
       try {
         await installPrompt.prompt();
         const result = await installPrompt.userChoice;
-        if (result?.outcome === 'accepted') notify('بدأ تثبيت Inno Code على جهازك.');
+        if (result?.outcome === 'accepted') notify('بدأ تثبيت X Plus Code على جهازك.');
         else notify('لم يتم التثبيت. تقدر تجرب مرة ثانية من زر تثبيت التطبيق.');
       } catch {
         notify('لم تظهر نافذة التثبيت. افتح قائمة المتصفح واختر «تثبيت التطبيق».');
@@ -46,9 +46,9 @@
     const ua = navigator.userAgent || '';
     let message;
     if (/iPhone|iPad|iPod/i.test(ua)) {
-      message = 'لتثبيت Inno Code على iPhone: افتح الموقع في Safari، واضغط مشاركة، ثم «إضافة إلى الشاشة الرئيسية»، وبعدها اضغط «إضافة».';
+      message = 'لتثبيت X Plus Code على iPhone: افتح الموقع في Safari، واضغط مشاركة، ثم «إضافة إلى الشاشة الرئيسية»، وبعدها اضغط «إضافة».';
     } else if (/Android/i.test(ua)) {
-      message = 'لتثبيت Inno Code على Android: افتح الموقع في Chrome، واضغط قائمة ⋮، ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+      message = 'لتثبيت X Plus Code على Android: افتح الموقع في Chrome، واضغط قائمة ⋮، ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
     } else {
       message = 'افتح قائمة المتصفح وابحث عن «تثبيت التطبيق» أو «Install app». يجب أن يكون الموقع مفتوحًا برابط HTTPS.';
     }
@@ -60,7 +60,7 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
-        .catch(error => console.warn('Inno Code shell registration failed:', error));
+        .catch(error => console.warn('X Plus Code shell registration failed:', error));
     });
   }
 })();
