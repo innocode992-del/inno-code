@@ -316,15 +316,23 @@ async function finishGoogle(cred) {
   const info = phoneInfo(phEl.value), ai = getAdditionalUserInfo(cred);
   return saveCustomer(cred.user, { name: cred.user.displayName || '', email: cred.user.email || '', phone: info.ok ? info.local : '', authType: 'google' }, !!(ai && ai.isNewUser));
 }
-/* جوجل: على الموبايل وجوه التطبيق المثبّت بنعمل تحويل كامل للصفحة،
-   لأن النافذة المنبثقة بتفتح على دومين Firebase (طرف تالت) وجوجل مش بيلاقي
-   جلسته فيها فيسأل عن الإيميل كل مرة. على الديسكتوب النافذة المنبثقة زي ما هي. */
+/* جوجل: النافذة المنبثقة (popup) هي المسار الأساسي على كل المتصفحات، والتحويل
+   الكامل (redirect) بس على iOS المثبّت على الشاشة.
+   السبب: في التحويل، Firebase بيرجّع نتيجة الدخول عن طريق iframe من دومين
+   firebaseapp.com، والـ iframe ده طرف تالت جوه صفحتنا. Chrome بيعزل تخزين
+   الطرف التالت (Third-party storage partitioning، من Chrome 115)، فالـ iframe
+   مش بيشوف الحدث اللي صفحة /__/auth/handler كتبته وهي مفتوحة لوحدها،
+   وgetRedirectResult بيرجع null من غير أي خطأ. النافذة المنبثقة مش معتمدة على
+   التخزين ده: الصفحة بتوصّل الحدث للـ iframe مباشرة (postMessage). */
 const isStandalone = () => {
   try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (_) { return false; }
 };
-const preferRedirect = () => isStandalone()
-  || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')
-  || (/Macintosh/i.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);
+const preferRedirect = () => isStandalone() && /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent || '');
+/* علامة في sessionStorage إن فيه تحويل جوجل راجع. لو رجع من غير مستخدم، بنقول
+   للمستخدم بدل ما شاشة الدخول تظهر من غير أي رسالة. */
+const REDIRECT_FLAG = 'inno-google-redirect';
+const markRedirect = on => { try { on ? sessionStorage.setItem(REDIRECT_FLAG, '1') : sessionStorage.removeItem(REDIRECT_FLAG); } catch (_) {} };
+const redirectPending = () => { try { return sessionStorage.getItem(REDIRECT_FLAG) === '1'; } catch (_) { return false; } };
 
 ggBtn.addEventListener('click', () => {
   if (busy || done) return;
@@ -333,26 +341,37 @@ ggBtn.addEventListener('click', () => {
   if (/FBAN|FBAV|Instagram|Line\/|Snapchat|; wv\)|GSA\//i.test(navigator.userAgent)) return fail(null, 'جوجل بيمنع الدخول من المتصفح الداخلي للتطبيقات. افتح الرابط من Chrome أو Safari');
   flowBusy = true; setBusy(true, 'gg'); setState('loading');
   if (preferRedirect()) {
-    signInWithRedirect(auth, provider).catch(err => { console.error('[InnoCode google]', err); fail(err); });
+    markRedirect(true);
+    signInWithRedirect(auth, provider).catch(err => { markRedirect(false); console.error('[InnoCode google]', err); fail(err); });
     return;
   }
   const t0 = Date.now();
   // لازم signInWithPopup يتنادى مباشرة من الضغطة (من غير await قبله) عشان المتصفح ما يمنعش النافذة
   signInWithPopup(auth, provider).then(async cred => {
     const ok = await finishGoogle(cred); await success(cred.user, ok);
-  }).catch(async err => {
+  }).catch(err => {
     const instant = Date.now() - t0 < 1500;
+    /* لو المتصفح منع النافذة: بنقول للمستخدم يسمح بها. مش بنحوّل للـ redirect
+       لأنه مش بيرجّع نتيجة على Chrome (شوف الملاحظة فوق). */
     if (err.code === 'auth/popup-blocked' || (err.code === 'auth/popup-closed-by-user' && instant)) {
-      try { await signInWithRedirect(auth, provider); return; } catch (e2) { err = e2; }   // طريقة بديلة من غير نافذة
+      console.error('[InnoCode google]', err);
+      return fail(err, 'المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة للموقع وجرّب تاني');
     }
     console.error('[InnoCode google]', err); fail(err);
   });
 });
 getRedirectResult(auth).then(async r => {
-  if (r && r.user) { flowBusy = true; showGate(); setBusy(true, 'gg'); setState('loading'); const ok = await finishGoogle(r); await success(r.user, ok); }
+  if (r && r.user) { markRedirect(false); flowBusy = true; showGate(); setBusy(true, 'gg'); setState('loading'); const ok = await finishGoogle(r); await success(r.user, ok); return; }
+  /* رجعنا من تحويل جوجل من غير نتيجة: Firebase مالقاش حدث الدخول في الـ iframe
+     (تخزين الطرف التالت معزول)، فبدل شاشة دخول فاضية من غير رسالة، بنقول للمستخدم. */
+  if (!r && !auth.currentUser && redirectPending() && !flowBusy) {
+    markRedirect(false); resetForm(); showGate();
+    setNote('الدخول بجوجل ماتمّش في المتصفح ده. جرّب تاني، ولو فضلت المشكلة افتح الموقع من Chrome.', 'err');
+  }
 }).catch(err => {
   /* مش بنفتح شاشة الدخول هنا إلا لو فعلاً مفيش مستخدم ومفيش ضيف،
      عشان العضو اللي راجع ما يشوفش شاشة دخول طايرة وهو مسجّل. */
+  markRedirect(false);
   console.error('[InnoCode google redirect]', err);
   if (authKnown && !auth.currentUser && !guestFlag()) { showGate(); fail(err); }
 });
@@ -373,7 +392,7 @@ logoutBtn.addEventListener('click', () => {
 onAuthStateChanged(auth, u => {
   authKnown = true;
   if (flowBusy) return;                       // الأنيميشن بيقفل البوابة بنفسه
-  if (u) { choiceResolved = true; if (!u.isAnonymous) setGuestFlag(false); setMode(u); hideGate(); }
+  if (u) { choiceResolved = true; markRedirect(false); if (!u.isAnonymous) setGuestFlag(false); setMode(u); hideGate(); }
   else if (guestFlag()) {
     choiceResolved = true; setMode(null); hideGate();
     if (!retriedAnon) { retriedAnon = true; signInAnonymously(auth).catch(() => {}); }
