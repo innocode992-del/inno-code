@@ -1,0 +1,85 @@
+rules_version = '2';
+
+// ============================================================
+// X Plus Code — مسودة قواعد Firestore (DRAFT)
+// ------------------------------------------------------------
+// الملف ده مش مربوط بأي حاجة في الموقع، ومش بيتنشر لوحده.
+// راجعه الأول، وبعدين انشره بنفسك من:
+//   Firebase Console > Firestore Database > Rules
+// أو من الـ CLI: firebase deploy --only firestore:rules
+//
+// القواعد دي مكتوبة من الحقول اللي الموقع فعلاً بيقراها وبيكتبها:
+//   customers/{uid}          client-auth.js + client-tracking.js
+//   sessions/{id}            client-tracking.js
+//   chats/{uid}              client-tracking.js
+//   chats/{uid}/messages/{id} client-tracking.js
+//   orders/{id}              client-tracking.js
+//
+// لو لوحة التحكم ليها ملف قواعد خاص بيها، دمج الملفين أحسن من الاستبدال،
+// لأن لوحة التحكم غالبًا بتستخدم Admin SDK (وبيتخطى القواعد)، إنما أي
+// قراءة/كتابة من المتصفح في اللوحة لازم تكون مسموحة هنا.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // بيانات العميل: كل واحد بيقرا ويكتب مستنده هو بس.
+    match /customers/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid;
+      allow delete: if false;
+    }
+
+    // جلسات الزيارة: المستند مش باسم الـ uid، فبنفحص حقل uid جوّاه.
+    match /sessions/{sessionId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // محادثة الدعم: اسم المستند هو نفسه الـ uid.
+    match /chats/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid;
+      allow delete: if false;
+
+      // العميل يقرا رسايله ويكتب رسالة من نفسه بس؛
+      // ردود الفريق بتتكتب من لوحة التحكم بـ Admin SDK.
+      match /messages/{messageId} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.sender == 'customer'
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000;
+        allow update, delete: if false;
+      }
+    }
+
+    // طلبات E-Shop: العميل ينشئ طلب بحالته الابتدائية ويقرا طلباته بس.
+    match /orders/{orderId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'new';
+      allow update, delete: if false;
+    }
+
+    // أي مجموعة تانية: ممنوعة تمامًا.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

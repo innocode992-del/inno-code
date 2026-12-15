@@ -8,13 +8,13 @@ import {
   signInAnonymously, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile,
   onAuthStateChanged, signOut
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js';
-import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
+import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = getApps().find(x => x.options.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: 'select_account' });
+const provider = new GoogleAuthProvider();
 const root = document.documentElement;
 const isMember = user => !!user && !user.isAnonymous;
 const authKind = user => !user ? 'guest' : user.isAnonymous ? 'guest'
@@ -31,6 +31,7 @@ let choiceResolved = false;   // اختار (عضو/ضيف) قبل كده
 let flowBusy = false;         // دخول شغال دلوقتي: البوابة تقفل بعد أنيميشن النجاح
 let mode = 'login';           // login | account
 let retriedAnon = false;
+let authKnown = false;        // Firebase بلّغنا بالحالة الحالية ولا لسه
 
 /* ---------- الواجهة ---------- */
 const ICON_USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg>';
@@ -157,7 +158,11 @@ function canClose() { return mode === 'account' || choiceResolved || guestFlag()
 function updateAccountLabel(u) {
   const el = document.getElementById('accountAction');
   if (!el) return;
-  el.textContent = isMember(u) ? ('حسابي' + (u.displayName ? ' · ' + u.displayName : '')) : 'تسجيل الدخول / حسابي';
+  const label = isMember(u) ? ('حسابي' + (u.displayName ? ' · ' + u.displayName : '')) : 'تسجيل الدخول / حسابي';
+  /* الزر جواه أيقونة SVG ونص data-i؛ بنغير النص بس عشان الأيقونة ما تتمسحش */
+  const span = el.querySelector('span[data-i]') || el.querySelector('span');
+  if (span) { span.textContent = label; return; }
+  if (!el.querySelector('svg')) el.textContent = label;
 }
 function setMode(u) {
   const member = isMember(u);
@@ -321,12 +326,26 @@ async function finishGoogle(cred) {
   const info = phoneInfo(phEl.value), ai = getAdditionalUserInfo(cred);
   return saveCustomer(cred.user, { name: cred.user.displayName || '', email: cred.user.email || '', phone: info.ok ? info.local : '', authType: 'google' }, !!(ai && ai.isNewUser));
 }
+/* جوجل: على الموبايل وجوه التطبيق المثبّت بنعمل تحويل كامل للصفحة،
+   لأن النافذة المنبثقة بتفتح على دومين Firebase (طرف تالت) وجوجل مش بيلاقي
+   جلسته فيها فيسأل عن الإيميل كل مرة. على الديسكتوب النافذة المنبثقة زي ما هي. */
+const isStandalone = () => {
+  try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (_) { return false; }
+};
+const preferRedirect = () => isStandalone()
+  || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')
+  || (/Macintosh/i.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);
+
 ggBtn.addEventListener('click', () => {
   if (busy || done) return;
   setNote();
   if (location.protocol === 'file:') return fail(null, 'افتح الموقع من رابط https أو localhost، مش من الملف مباشرة');
   if (/FBAN|FBAV|Instagram|Line\/|Snapchat|; wv\)|GSA\//i.test(navigator.userAgent)) return fail(null, 'جوجل بيمنع الدخول من المتصفح الداخلي للتطبيقات. افتح الرابط من Chrome أو Safari');
   flowBusy = true; setBusy(true, 'gg'); setState('loading');
+  if (preferRedirect()) {
+    signInWithRedirect(auth, provider).catch(err => { console.error('[InnoCode google]', err); fail(err); });
+    return;
+  }
   const t0 = Date.now();
   // لازم signInWithPopup يتنادى مباشرة من الضغطة (من غير await قبله) عشان المتصفح ما يمنعش النافذة
   signInWithPopup(auth, provider).then(async cred => {
@@ -341,7 +360,12 @@ ggBtn.addEventListener('click', () => {
 });
 getRedirectResult(auth).then(async r => {
   if (r && r.user) { flowBusy = true; showGate(); setBusy(true, 'gg'); setState('loading'); const ok = await finishGoogle(r); await success(r.user, ok); }
-}).catch(err => { console.error('[InnoCode google redirect]', err); showGate(); fail(err); });
+}).catch(err => {
+  /* مش بنفتح شاشة الدخول هنا إلا لو فعلاً مفيش مستخدم ومفيش ضيف،
+     عشان العضو اللي راجع ما يشوفش شاشة دخول طايرة وهو مسجّل. */
+  console.error('[InnoCode google redirect]', err);
+  if (authKnown && !auth.currentUser && !guestFlag()) { showGate(); fail(err); }
+});
 
 /* ---------- دخول كضيف: من غير ما يسجّل أي حاجة ---------- */
 guestBtn.addEventListener('click', () => {
@@ -357,6 +381,7 @@ logoutBtn.addEventListener('click', () => {
 });
 
 onAuthStateChanged(auth, u => {
+  authKnown = true;
   if (flowBusy) return;                       // الأنيميشن بيقفل البوابة بنفسه
   if (u) { choiceResolved = true; if (!u.isAnonymous) setGuestFlag(false); setMode(u); if (mode === 'login') hideGate(); }
   else if (guestFlag()) {
@@ -377,8 +402,62 @@ document.addEventListener('submit', e => {
   if (e.target.matches('#chatForm') && !isMember(auth.currentUser)) { e.preventDefault(); e.stopImmediatePropagation(); toast(GUEST_MSG); }
 }, true);
 document.getElementById('accountAction')?.addEventListener('click', () => { isMember(auth.currentUser) ? openAccount() : openLogin(); });
+/* ---------- واجهة برمجية لصفحة «حسابي» (account.html) ---------- */
+/* الصفحة بتنادي الدول دي من window.InnoCodeAuth؛ كل واحدة بترجع نتيجة واضحة،
+   ولو حصل خطأ بترجع رسالة بدل ما الصفحة تفضل مستنية للأبد. */
+async function getMyProfile() {
+  const u = auth.currentUser;
+  if (!isMember(u)) return { error: true, msg: 'مش مسجّل دخول.' };
+  const kind = authKind(u);
+  const base = { name: u.displayName || '', phone: '', email: kind === 'google' ? (u.email || '') : '', kind, createdAt: null };
+  try {
+    const snap = await getDoc(doc(db, 'customers', u.uid));
+    if (!snap.exists()) return base;
+    const d = snap.data() || {};
+    return {
+      name: d.name || base.name,
+      phone: d.phone || '',
+      email: d.email || base.email,
+      kind: d.authType === 'google' ? 'google' : kind,
+      createdAt: d.createdAt || null
+    };
+  } catch (err) {
+    console.warn('[InnoCode auth] profile read failed:', err);
+    return { ...base, error: true, msg: 'تعذّر تحميل بياناتك من قاعدة البيانات. جرّب تحديث الصفحة بعد شوية.' };
+  }
+}
+
+async function getMyOrders() {
+  const u = auth.currentUser;
+  if (!isMember(u)) return [];
+  const snap = await getDocs(query(collection(db, 'orders'), where('uid', '==', u.uid), limit(50)));
+  const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const ms = v => (v && typeof v.toMillis === 'function') ? v.toMillis() : 0;
+  rows.sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+  return rows;
+}
+
+async function saveMyPhone(raw) {
+  const u = auth.currentUser;
+  if (!isMember(u)) return { ok: false, msg: 'مش مسجّل دخول.' };
+  const info = phoneInfo(String(raw || ''));
+  if (!info.ok) return { ok: false, msg: info.empty ? 'اكتب رقم الموبايل' : PHONE_MSG };
+  const ok = await saveCustomer(u, {
+    name: u.displayName || '', phone: info.local,
+    email: authKind(u) === 'google' ? (u.email || '') : '', authType: authKind(u)
+  }, false);
+  return ok ? { ok: true, phone: info.local } : { ok: false, msg: 'تعذّر الحفظ، جرّب تاني.' };
+}
+
+async function logout() {
+  /* choiceResolved = true عشان البوابة ما تتفتحش لوحدها ورا الخروج، وتقدر تتقفل لو اتفتحت */
+  setGuestFlag(false); choiceResolved = true; hideGate();
+  try { await signOut(auth); } catch (err) { console.warn('[InnoCode auth] sign-out failed:', err); }
+}
+
 window.InnoCodeAuth = {
   auth, getUser: () => auth.currentUser, isMember: () => isMember(auth.currentUser),
   requireMember: () => { if (isMember(auth.currentUser)) return true; toast(GUEST_MSG); return false; },
-  signOut: () => signOut(auth)
+  signOut: () => signOut(auth),
+  openLogin, openAccount, logout, getMyProfile, getMyOrders, saveMyPhone
 };

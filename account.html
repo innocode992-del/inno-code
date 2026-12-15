@@ -160,6 +160,8 @@ function item(key, icon, label, count, inner) {
 
 function dataHTML() {
   const p = S.profile; if (!p) return `<p class="empty">${T('ac_load')}</p>`;
+  /* لو قراية البيانات فشلت نعرض رسالة واضحة بدل ما نفضل على «جارٍ التحميل» */
+  if (p.error) return `<p class="empty">${esc(I.lang === 'en' ? 'We could not load your details right now. Please refresh in a moment.' : (p.msg || 'تعذّر تحميل بياناتك دلوقتي. جرّب تحديث الصفحة بعد شوية.'))}</p>`;
   const rows = [[T('ac_name'), esc(p.name || '—'), ''],
     [T('ac_phone'), S.editing ? '' : esc(p.phone || T('ac_noph')), 'ltr'],
     [T('ac_via'), p.kind === 'google' ? T('ac_g') : T('ac_pw'), '']];
@@ -217,11 +219,13 @@ async function loadMember() {
   if (!isMember() || !A()) return;
   if (loadedUid === u.uid) return;
   loadedUid = u.uid; S.profile = null; S.orders = null; S.ordersErr = false;
-  A().getMyProfile().then(p => { S.profile = p; render(); });
+  A().getMyProfile().then(p => { S.profile = p; render(); })
+    .catch(e => { console.warn('[X Plus Code account] profile:', e); S.profile = { error: true }; render(); });
   A().getMyOrders().then(o => { S.orders = o; render(); }).catch(e => { console.warn('[X Plus Code account] orders:', e); S.ordersErr = true; S.orders = []; render(); });
 }
 
 /* ===== الأحداث ===== */
+let signingOut = false;
 $('#acc').addEventListener('click', async e => {
   const h = e.target.closest('.head[data-k]');
   if (h) { S.open = S.open === h.dataset.k ? null : h.dataset.k; S.editing = false; S.msg = ''; return render(); }
@@ -240,12 +244,13 @@ $('#acc').addEventListener('click', async e => {
       render(); break;
     }
     case 'ask': $('#openChat')?.click(); break;
-    case 'logout': await A().logout(); break;
+    case 'logout': signingOut = true; await A().logout(); signingOut = false; break;
   }
 });
 addEventListener('inno-auth-changed', () => {
   if (!isMember()) { loadedUid = null; S.profile = null; S.orders = null; S.open = null; }
   render(); loadMember();
+  if (signingOut) return;   /* الخروج بالإيد مايفتحش شاشة الدخول تاني */
   /* مش عضو؟ نفتح له خانة تسجيل الدخول على طول */
   if (!isMember()) setTimeout(() => { const g = document.getElementById('innoAuthGate'); if (!isMember() && (!g || g.hidden)) A()?.openLogin(); }, 250);
 });
