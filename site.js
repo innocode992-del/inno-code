@@ -14,10 +14,26 @@ en:{skip:'Skip',m_home:'Home',m_site:'Websites',m_games:'Games',m_ads:'Ads',m_sh
  u_team:'X Plus Code Support',u_ph:'Type your message…',u_send:'Send',u_hi:'Welcome to X Plus Code. How can we help?',u_re:'We received your message. A team member will reply shortly.',
  back:'Home',cart:'Cart',total:'Total (starting from)',add:'Add to cart',added:'Added',rm:'Remove',empty:'Your cart is empty. Pick an offer to add.',checkout:'Place order',sent:'Order received. We will contact you shortly.',cur:'EGP',talk:'Request a quote',
  w1:'3D models',w2:'Scalable architecture (99.9% availability target)',w3:'Fluid, zero-lag motion',note:'Prices are estimates for large-scale projects and vary with branches, users and integrations.'}};
+/* مفاتيح المفضلة وإتمام الطلب (بتستخدمها service.html و account.html) */
+Object.assign(U.ar, {
+ fav_add:'أضف للمفضلة',fav_rm:'شيل من المفضلة',fav_on:'اتحفظت في المفضلة',fav_off:'اتشالت من المفضلة',
+ ord_ok_t:'تم تسجيل طلبك',ord_ok_p:'الفريق هيتواصل معاك على رقم موبايلك لتأكيد السعر النهائي.',ord_no:'رقم الطلب',
+ ord_wa:'كمّل على واتساب',ord_view:'شوف طلباتي',ord_fail_t:'تعذّر تسجيل الطلب',
+ ord_fail_p:'الطلب ماتسجّلش في النظام. جرّب تاني، أو ابعته على واتساب عشان ما يضيعش.',ord_retry:'جرّب تاني',ord_saving:'بيتسجّل…'
+});
+Object.assign(U.en, {
+ fav_add:'Add to favorites',fav_rm:'Remove from favorites',fav_on:'Saved to favorites',fav_off:'Removed from favorites',
+ ord_ok_t:'Your order is recorded',ord_ok_p:'The team will contact you on your mobile number to confirm the final price.',ord_no:'Order no.',
+ ord_wa:'Continue on WhatsApp',ord_view:'View my orders',ord_fail_t:'The order could not be recorded',
+ ord_fail_p:'Your order was not saved. Try again, or send it on WhatsApp so it is not lost.',ord_retry:'Try again',ord_saving:'Saving…'
+});
 let lang = 'ar'; try { lang = localStorage.getItem('inno-lang') || 'ar'; } catch (e) {}
 const subs = [];
 const I = window.INNO = { U, $, t: k => U[lang][k] ?? k, get lang() { return lang; }, onLang: f => { subs.push(f); f(); },
-  fmt: n => n.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US') };
+  fmt: n => n.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US'),
+  /* المفضلة: كانت صفحة الحساب بتنادي I.favs() و I.setFavs() ومكانوش موجودين، فالصفحة كانت بتقع. */
+  favs: () => { try { const v = JSON.parse(localStorage.getItem('inno-favs-v2') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } },
+  setFavs: v => { try { localStorage.setItem('inno-favs-v2', JSON.stringify(Array.isArray(v) ? v : [])); } catch (e) {} return I.favs(); } };
 
 /* ---------- inject shell ---------- */
 const MARK = '<image href="xplus-symbol.svg" x="0" y="0" width="150" height="192"/>';

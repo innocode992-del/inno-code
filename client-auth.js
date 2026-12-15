@@ -29,7 +29,6 @@ Object.values(IMG).forEach(src => { const i = new Image(); i.src = src; });
 
 let choiceResolved = false;   // اختار (عضو/ضيف) قبل كده
 let flowBusy = false;         // دخول شغال دلوقتي: البوابة تقفل بعد أنيميشن النجاح
-let mode = 'login';           // login | account
 let retriedAnon = false;
 let authKnown = false;        // Firebase بلّغنا بالحالة الحالية ولا لسه
 
@@ -152,7 +151,7 @@ function hideGate() {
   if (vpMeta) vpMeta.content = vpOrig;
   overlay.style.top = ''; overlay.style.height = '';
 }
-function canClose() { return mode === 'account' || choiceResolved || guestFlag() || !!auth.currentUser; }
+function canClose() { return choiceResolved || guestFlag() || !!auth.currentUser; }
 
 /* ---------- حالة الدخول ---------- */
 function updateAccountLabel(u) {
@@ -173,7 +172,7 @@ function setMode(u) {
   window.dispatchEvent(new CustomEvent('inno-auth-changed', { detail: window.INNO_AUTH }));
 }
 function resetForm() {
-  done = false; busy = false; flowBusy = false; mode = 'login';
+  done = false; busy = false; flowBusy = false;
   [uEl, phEl].forEach(i => { i.disabled = false; });
   phEl.value = ''; uEl.value = '';
   orEl.hidden = ggBtn.hidden = guestBtn.hidden = false; logoutBtn.hidden = true; goBtn.hidden = false; goText.textContent = 'تسجيل الدخول';
@@ -194,17 +193,6 @@ function fail(err, msg) {
   setNote(msg || errMsg(err), 'err', err && err.code ? err.code : '');
 }
 function openLogin() { resetForm(); showGate(); }
-async function openAccount() {
-  const u = auth.currentUser; if (!isMember(u)) return openLogin();
-  mode = 'account'; done = false; busy = false; flowBusy = false;
-  const kind = authKind(u);
-  orEl.hidden = ggBtn.hidden = guestBtn.hidden = true; logoutBtn.hidden = false; closeBtn.hidden = false;
-  uEl.value = u.displayName || ''; uEl.disabled = true; phEl.value = ''; phEl.disabled = kind === 'password';
-  goBtn.hidden = kind === 'password'; goText.textContent = 'حفظ رقم الموبايل';
-  setBusy(false); setState('ok'); setNote(kind === 'google' ? (u.email || '') : '');
-  showGate();
-  try { const s = await getDoc(doc(db, 'customers', u.uid)); if (s.exists() && mode === 'account') phEl.value = String(s.data().phone || ''); } catch (_) {}
-}
 
 /* ---------- رقم الموبايل المصري ---------- */
 const PHONE_MSG = 'رقم الموبايل لازم يكون مصري: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015 (أو 12 رقم بكود 20)';
@@ -230,10 +218,10 @@ form.addEventListener('focusin', e => {
     if (i.ok) { setState('ok'); setNote('رقم الموبايل تمام', 'ok'); }
     else if (i.full) { setState('bad'); setNote(PHONE_MSG, 'err'); }
     else { setState('eyes'); setNote(); }
-  } else if (state === 'eyes' || state === 'bad' || state === 'ok') { setState('idle'); setNote(mode === 'account' ? note.textContent : ''); }
+  } else if (state === 'eyes' || state === 'bad' || state === 'ok') { setState('idle'); setNote(); }
 });
 form.addEventListener('focusout', e => {
-  if (busy || done || e.target !== phEl || mode === 'account') return;
+  if (busy || done || e.target !== phEl) return;
   const i = phoneInfo(phEl.value);
   if (i.empty || i.ok) { setState('idle'); if (i.ok) setNote(); }
   else { setState('bad'); setNote(PHONE_MSG, 'err'); }
@@ -291,13 +279,6 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   if (busy || done) return;
   const info = phoneInfo(phEl.value);
-  if (mode === 'account') {                     // حفظ رقم الموبايل من "حسابي"
-    if (!info.ok) { setState('bad'); return setNote(info.empty ? 'اكتب رقم الموبايل' : PHONE_MSG, 'err'); }
-    const u = auth.currentUser; setBusy(true, 'go'); setState('loading');
-    const ok = await saveCustomer(u, { name: u.displayName || '', phone: info.local, email: authKind(u) === 'google' ? (u.email || '') : '', authType: authKind(u) }, false);
-    setBusy(false); setState(ok ? 'ok' : 'bad'); setNote(ok ? 'تم حفظ رقم الموبايل' : 'تعذّر الحفظ، جرّب تاني', ok ? 'ok' : 'err');
-    return;
-  }
   const username = uEl.value.trim().replace(/\s+/g, ' ');
   setNote();
   if (!username) { setState('bad'); return setNote('اكتب اسم المستخدم', 'err'); }
@@ -309,12 +290,21 @@ form.addEventListener('submit', async e => {
   const minDelay = wait(700);
   try {
     let cred, isNew = false;
+    /* بنجرّب الدخول الأول: العميل الراجع بيدخل بطلب واحد ناجح من غير أي خطأ في الكونسول،
+       والعميل الجديد بس هو اللي بيتعمل له حساب. (قبل كده كان العكس، فكل عميل قديم
+       كان بيطلع له طلب مرفوض EMAIL_EXISTS في الكونسول كل مرة.) */
     try {
-      cred = await createUserWithEmailAndPassword(auth, email, info.local); isNew = true;     // رقم الموبايل هو مفتاح الدخول
-      try { await updateProfile(cred.user, { displayName: username }); } catch (_) {}
-    } catch (err) {
-      if (err.code !== 'auth/email-already-in-use') throw err;
       cred = await signInWithEmailAndPassword(auth, email, info.local);
+    } catch (err) {
+      if (!['auth/user-not-found', 'auth/invalid-credential', 'auth/invalid-login-credentials'].includes(err.code)) throw err;
+      try {
+        cred = await createUserWithEmailAndPassword(auth, email, info.local); isNew = true;     // رقم الموبايل هو مفتاح الدخول
+        try { await updateProfile(cred.user, { displayName: username }); } catch (_) {}
+      } catch (err2) {
+        /* الاسم موجود بالفعل برقم تاني: نرجّع نفس رسالة «مسجّل برقم موبايل تاني» بدل خطأ Firebase الخام */
+        if (err2.code === 'auth/email-already-in-use') { const e3 = new Error('phone mismatch'); e3.code = 'auth/invalid-credential'; throw e3; }
+        throw err2;
+      }
     }
     const ok = await saveCustomer(cred.user, { name: username, phone: info.local, email: '', authType: 'password' }, isNew);
     await minDelay; await success(cred.user, ok);
@@ -383,7 +373,7 @@ logoutBtn.addEventListener('click', () => {
 onAuthStateChanged(auth, u => {
   authKnown = true;
   if (flowBusy) return;                       // الأنيميشن بيقفل البوابة بنفسه
-  if (u) { choiceResolved = true; if (!u.isAnonymous) setGuestFlag(false); setMode(u); if (mode === 'login') hideGate(); }
+  if (u) { choiceResolved = true; if (!u.isAnonymous) setGuestFlag(false); setMode(u); hideGate(); }
   else if (guestFlag()) {
     choiceResolved = true; setMode(null); hideGate();
     if (!retriedAnon) { retriedAnon = true; signInAnonymously(auth).catch(() => {}); }
@@ -401,7 +391,12 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => {
   if (e.target.matches('#chatForm') && !isMember(auth.currentUser)) { e.preventDefault(); e.stopImmediatePropagation(); toast(GUEST_MSG); }
 }, true);
-document.getElementById('accountAction')?.addEventListener('click', () => { isMember(auth.currentUser) ? openAccount() : openLogin(); });
+document.getElementById('accountAction')?.addEventListener('click', () => {
+  /* زر «حسابي» في القائمة بيفتح صفحة account.html نفسها، عشان يبقى في واجهة حساب واحدة بس.
+     شاشة الحساب القديمة اللي كانت بتفتح فوق الصفحة اتشالت خلاص. */
+  if (/\/account\.html$/.test(location.pathname)) { if (!isMember(auth.currentUser)) openLogin(); return; }
+  location.href = 'account.html';
+});
 /* ---------- واجهة برمجية لصفحة «حسابي» (account.html) ---------- */
 /* الصفحة بتنادي الدول دي من window.InnoCodeAuth؛ كل واحدة بترجع نتيجة واضحة،
    ولو حصل خطأ بترجع رسالة بدل ما الصفحة تفضل مستنية للأبد. */
@@ -459,5 +454,5 @@ window.InnoCodeAuth = {
   auth, getUser: () => auth.currentUser, isMember: () => isMember(auth.currentUser),
   requireMember: () => { if (isMember(auth.currentUser)) return true; toast(GUEST_MSG); return false; },
   signOut: () => signOut(auth),
-  openLogin, openAccount, logout, getMyProfile, getMyOrders, saveMyPhone
+  openLogin, logout, getMyProfile, getMyOrders, saveMyPhone
 };

@@ -19,8 +19,7 @@ export default function handler(req, res) {
   return res.status(200).json({
     configured,
     provider: 'Gemini',
-    model: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+    model: process.env.GEMINI_MODEL || 'gemini-3.8-flash',   // نفس الافتراضي اللي في api/chat.mjs (موديل موجود فعلاً، Stable)
     features: { text: true, imageUnderstanding: true, pdfUnderstanding: true },
   });
 }
-

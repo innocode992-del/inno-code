@@ -37,7 +37,9 @@ h1{margin:0;font-size:clamp(34px,6vw,64px);font-weight:600;line-height:1.2;backg
 .why[hidden]{display:none}
 .note{color:var(--muted);font-size:13px;margin-top:22px}
 #views{position:fixed!important;inset:0;width:100%;height:100%;z-index:8!important;pointer-events:none}
-.drawer{position:fixed!important;z-index:48!important;top:12px;bottom:12px;inset-inline-start:12px;width:min(380px,100% - 24px);border-radius:40px;padding:22px;display:flex;flex-direction:column;gap:14px;background:rgba(16,16,19,.42);transform:translateX(-120%);transition:transform .6s var(--ease);visibility:hidden}
+.drawer{position:fixed!important;z-index:48!important;top:12px;bottom:12px;inset-inline-start:12px;width:min(380px,100% - 24px);border-radius:40px;padding:22px;display:flex;flex-direction:column;gap:14px;background:rgba(13,13,16,.9);transform:translateX(-120%);transition:transform .6s var(--ease);visibility:hidden}
+/* السلة بتفتح فوق الصفحة: زر القائمة بيتشال وهو مفتوح عشان ما يتلخبطش مع زر الإغلاق */
+html.cartopen .burger{opacity:0!important;pointer-events:none!important}
 [dir=rtl] .drawer{transform:translateX(120%)}
 html.cartopen .drawer{transform:none;visibility:visible}
 html.cartopen .scrim{opacity:1;pointer-events:auto}
@@ -47,6 +49,26 @@ html.cartopen .scrim{opacity:1;pointer-events:auto}
 .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;font-size:14px}
 .row small{color:var(--muted)}.row button{background:none;border:0;color:var(--muted);cursor:pointer}.row button:hover{color:#fff}
 .total{display:flex;justify-content:space-between;font-weight:600}.empty{color:var(--muted);font-size:14px}
+/* القلب: بيحفظ الفكرة في «المفضلة» اللي في صفحة الحساب */
+.card{position:relative}
+.fav{position:absolute;top:12px;inset-inline-end:12px;z-index:4;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);background:rgba(10,10,13,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;transition:border-color .25s,background .25s,transform .2s}
+.fav:hover{border-color:rgba(255,79,122,.7);transform:scale(1.06)}
+.fav svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;transition:fill .2s,stroke .2s}
+.fav[aria-pressed=true]{border-color:rgba(255,79,122,.75);background:rgba(60,10,25,.6)}
+.fav[aria-pressed=true] svg{fill:#ff4f7a;stroke:#ff4f7a}
+/* تأكيد الطلب بعد ما يتسجّل فعلاً في قاعدة البيانات */
+.done{display:grid;gap:10px;justify-items:start;padding:2px 2px 4px;overflow:auto}
+.done .tick{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(25,211,162,.14);border:1px solid rgba(25,211,162,.5);color:#19d3a2;font-size:23px}
+.done.bad .tick{background:rgba(255,107,122,.14);border-color:rgba(255,107,122,.5);color:#ff6b7a}
+.done h4{margin:0;font-size:19px}
+.done p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+.done .ref{font:600 14px/1.2 var(--en);direction:ltr;letter-spacing:.1em;color:var(--gold2)}
+.done-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.done-actions a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.done-actions .cta{padding:11px 20px;border-radius:99px;font-size:14px}
+.done-actions .ghost{border:1px solid var(--line);background:none;color:var(--text);border-radius:99px;padding:11px 20px;font-size:14px;font-weight:600}
+.done .err{color:#ff9aa8;font-size:12.5px;direction:ltr;text-align:start;word-break:break-word;max-width:100%}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -68,6 +90,7 @@ html.cartopen .scrim{opacity:1;pointer-events:auto}
   <div class="items" id="items"></div>
   <div class="total"><span data-i="total"></span><span id="total"></span></div>
   <button class="cta" id="checkout" type="button"><span data-i="checkout"></span><b class="spin"></b></button>
+  <div class="done" id="orderDone" hidden></div>
 </aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -122,7 +145,8 @@ function render() {
   $('#offers').innerHTML = offers.map((o, i) => {
     const kind = shop ? o[3] : (MODEL_SETS[svcKey]?.[i] || 'code');
     const palette = PAL[kind] || PAL.def;
-    return `<article class="card glass" data-cat="${svcKey === 'web' ? ((window.WEBCAT || [])[i] || '') : ''}" data-q="${(o[0] + ' ' + (o[1] || '')).toLowerCase().replace(/"/g, '')}" style="--n:${i};--model-a:#${palette[0].toString(16).padStart(6,'0')};--model-b:#${palette[1].toString(16).padStart(6,'0')}"><div class="thumb" data-k="${kind}"></div><h3>${o[0]}</h3><p>${o[1]}</p>
+    const fid = `${svcKey}:${i}`;
+    return `<article class="card glass" data-cat="${svcKey === 'web' ? ((window.WEBCAT || [])[i] || '') : ''}" data-q="${(o[0] + ' ' + (o[1] || '')).toLowerCase().replace(/"/g, '')}" style="--n:${i};--model-a:#${palette[0].toString(16).padStart(6,'0')};--model-b:#${palette[1].toString(16).padStart(6,'0')}"><button class="fav" type="button" data-fav="${fid}" aria-pressed="false" aria-label="${I.t('fav_add')}" title="${I.t('fav_add')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg></button><div class="thumb" data-k="${kind}"></div><h3>${o[0]}</h3><p>${o[1]}</p>
     ${o[2] ? `<div class="price">${price(o[2])}</div>` : ''}${o[2] && !o[4] ? `<button class="add" type="button" data-id="${svcKey}:${i}"></button>` : `<button class="add talk" type="button" data-talk data-idea="${o[0].replace(/"/g, '')}">${I.t('talk')}</button>`}</article>`;
   }).join('');
   const tools = $('#tools'); tools.hidden = svcKey !== 'web';
@@ -133,7 +157,15 @@ function render() {
     $('#none').textContent = I.lang === 'ar' ? 'مفيش فكرة بالاسم ده. جرّب كلمة تانية.' : 'No idea matches. Try another word.';
     applyFilter();
   } else $('#none').hidden = true;
-  refreshViews(); cartUI();
+  syncFavs(); refreshViews(); cartUI();
+}
+/* المفضلة بتتخزن في المتصفح عن طريق I.favs / I.setFavs (site.js) وبتظهر في صفحة الحساب */
+function syncFavs() {
+  const favs = I.favs();
+  document.querySelectorAll('[data-fav]').forEach(b => {
+    const on = favs.includes(b.dataset.fav), label = I.t(on ? 'fav_rm' : 'fav_add');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', label); b.title = label;
+  });
 }
 function applyFilter() {
   let any = false;
@@ -159,21 +191,70 @@ function cartUI() {
 document.addEventListener('click', e => {
   const tk = e.target.closest('[data-talk]');
   if (tk) { $('#openChat').click(); const idea = tk.dataset.idea; if (idea && window.INNO_BOT) setTimeout(() => INNO_BOT.ask((I.lang === 'ar' ? 'عايز أستفسر عن: ' : 'I\'d like to ask about: ') + idea), 450); }
+  const f = e.target.closest('[data-fav]');
+  if (f) { const id = f.dataset.fav, on = I.favs().includes(id); I.setFavs(on ? I.favs().filter(x => x !== id) : [...I.favs(), id]); syncFavs(); I.toast(I.t(on ? 'fav_off' : 'fav_on')); return; }
   const a = e.target.closest('[data-id]'), r = e.target.closest('[data-rm]');
   if (a) { const id = a.dataset.id; cart = cart.includes(id) ? cart.filter(x => x !== id) : [...cart, id]; cartUI(); }
   if (r) { cart = cart.filter(x => x !== r.dataset.rm); cartUI(); }
 });
 const drawer = on => root.classList.toggle('cartopen', on);
-$('#cartBtn').onclick = () => drawer(true); $('#cartClose').onclick = () => drawer(false);
+$('#cartBtn').onclick = () => { showCart(); cartUI(); drawer(true); }; $('#cartClose').onclick = () => drawer(false);
 $('#scrim').addEventListener('click', () => drawer(false));
 addEventListener('keydown', e => e.key === 'Escape' && drawer(false));
-$('#checkout').onclick = () => {
+/* ===== إتمام الطلب: بيتسجّل في Firestore الأول، وبعد كده العميل يختار واتساب أو طلباتي ===== */
+const orderDone = $('#orderDone'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const orderRef = id => String(id || '').slice(-6).toUpperCase();
+function showCart() { orderDone.hidden = true; orderDone.innerHTML = ''; $('#items').hidden = false; $('.total').hidden = false; $('#checkout').hidden = false; }
+function waHref(lines, total) {
+  const ar = I.lang === 'ar', num = (window.INNO_BOT && INNO_BOT.FACTS && INNO_BOT.FACTS.whatsapp) || '';
+  const body = [ar ? 'أهلاً X Plus Code 👋' : 'Hello X Plus Code 👋', '', ar ? 'طلبي من قسم البرامج:' : 'My Software order:',
+    ...lines.map((x, i) => `${i + 1}. ${x.name} — ${x.price}`), '', (ar ? 'الإجمالي (يبدأ من): ' : 'Total (from): ') + total].join('\n');
+  return `https://wa.me/${num}?text=${encodeURIComponent(body.slice(0, 1200))}`;
+}
+function orderFail(res) {
+  const ar = I.lang === 'ar', code = res && res.error && (res.error.code || res.error.message) ? String(res.error.code || res.error.message) : '';
+  $('#items').hidden = true; $('.total').hidden = true; $('#checkout').hidden = true;
+  orderDone.hidden = false; orderDone.className = 'done bad';
+  orderDone.innerHTML = `<div class="tick">!</div><h4>${I.t('ord_fail_t')}</h4><p>${I.t('ord_fail_p')}</p>
+    ${code ? `<p class="err">${esc(code)}</p>` : ''}
+    <div class="done-actions"><button class="cta" type="button" data-again>${I.t('ord_retry')}</button>
+    <a class="ghost" href="${waHref(lastLines, lastTotal)}" target="_blank" rel="noopener">${I.t('ord_wa')}</a></div>`;
+  orderDone.querySelector('[data-again]').onclick = () => { showCart(); cartUI(); drawer(true); };
+}
+let lastLines = [], lastTotal = '';
+function orderOk(id, lines, total) {
+  const ar = I.lang === 'ar';
+  $('#items').hidden = true; $('.total').hidden = true; $('#checkout').hidden = true;
+  orderDone.hidden = false; orderDone.className = 'done';
+  orderDone.innerHTML = `<div class="tick">✓</div><h4>${I.t('ord_ok_t')}</h4>
+    <p>${I.t('ord_no')}: <span class="ref">#${orderRef(id)}</span></p><p>${I.t('ord_ok_p')}</p>
+    <div class="done-actions"><a class="cta" href="${waHref(lines, total)}" target="_blank" rel="noopener">${I.t('ord_wa')}</a>
+    <a class="ghost" href="account.html">${I.t('ord_view')}</a></div>`;
+}
+$('#checkout').onclick = async () => {
   const list = cart.map(id => [id, find(id)]).filter(x => x[1]);
   if (!list.length) return I.toast(I.t('empty'));
-  if (!window.INNO_BOT) return I.toast(I.lang === 'ar' ? 'الشات لسه بيتحمّل، جرّب بعد ثواني.' : 'Chat is still loading, try again in a moment.');
-  drawer(false); $('#openChat').click();
+  const btn = $('#checkout');
+  if (btn.classList.contains('busy')) return;
   const lines = list.map(([, o]) => ({ name: o[0], price: price(o[2]) })), total = $('#total').textContent;
-  setTimeout(() => INNO_BOT.order({ lines, total }), 450);
+  lastLines = lines; lastTotal = total;
+  if (typeof window.INNO_ORDER !== 'function') {
+    return orderFail({ error: { code: I.lang === 'ar' ? 'الاتصال بقاعدة البيانات لسه بيتحمّل، جرّب بعد ثواني.' : 'The database link is still loading, try again in a moment.' } });
+  }
+  btn.classList.add('busy'); btn.disabled = true;
+  let res;
+  try { res = await window.INNO_ORDER({ lines, total, lang: I.lang }); }
+  catch (e) { res = { ok: false, error: e }; }
+  btn.classList.remove('busy'); btn.disabled = false;
+  if (res && res.ok) {
+    /* سجّل نفس الطلب في شات الدعم كمان، عشان الفريق يشوفه في المحادثة زي الأول */
+    const note = (I.lang === 'ar' ? 'عايز أطلب من قسم البرامج:\n' : 'I would like to order from Software:\n') + lines.map((x, i) => `${i + 1}. ${x.name} — ${x.price}`).join('\n') + '\n' + (I.lang === 'ar' ? 'الإجمالي (يبدأ من): ' : 'Total (from): ') + total;
+    if (typeof window.INNO_LOG === 'function') { try { Promise.resolve(window.INNO_LOG(note)).catch(() => {}); } catch (e) {} }
+    cart = []; cartUI(); orderOk(res.id, lines, total);
+  } else {
+    console.warn('[X Plus Code order] not recorded:', res && res.error);
+    orderFail(res);
+  }
 };
 
 /* card tilt */

@@ -1,6 +1,6 @@
-const CACHE = 'xpluscode-v4-logo-sequence';
+const CACHE = 'xpluscode-v5-account-orders';
 const ASSETS = [
-  './', 'index.html', 'service.html', 'site.css', 'site.js', 'data.js', 'inno-bot.js',
+  './', 'index.html', 'service.html', 'account.html', 'site.css', 'site.js', 'data.js', 'inno-bot.js',
   'firebase-config.js', 'client-auth.js', 'client-tracking.js', 'client-integration.js',
   'icon.svg', 'xplus-symbol.svg', 'xplus-logo.webp', 'apple-touch-icon.png', 'char-idle.webp', 'char-eyes.webp', 'char-bad.webp', 'char-ok.webp', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'manifest.webmanifest'
 ];

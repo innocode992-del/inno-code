@@ -144,13 +144,14 @@ export async function listenInnoSupportMessages(callback) {
   }, error => console.error('[InnoCode support] could not load messages:', error));
 }
 
-/* طلب E-Shop: بيتسجّل كمستند منفصل في orders عشان اللوحة تعرض وقت الطلب وتفاصيله وحالته. */
+/* طلب E-Shop: بيتسجّل كمستند منفصل في orders عشان اللوحة تعرض وقت الطلب وتفاصيله وحالته،
+   وبيرجّع رقم المستند عشان الصفحة تأكّد للعميل إن الطلب اتسجّل فعلاً. */
 export async function sendInnoOrder({ lines = [], total = '', lang = 'ar' } = {}) {
   const items = (Array.isArray(lines) ? lines : []).slice(0, 40)
     .map(x => ({ name: String(x && x.name !== undefined ? x.name : x).slice(0, 200), price: String(x && x.price !== undefined ? x.price : '').slice(0, 60) }));
   if (!items.length) throw new Error('الطلب فاضي.');
   const user = await ensureCustomerUser();
-  await addDoc(collection(db, 'orders'), {
+  const ref = await addDoc(collection(db, 'orders'), {
     uid: user.uid,
     name: profile.name || user.displayName || '',
     phone: profile.phone,
@@ -162,4 +163,5 @@ export async function sendInnoOrder({ lines = [], total = '', lang = 'ar' } = {}
     status: 'new',
     createdAt: serverTimestamp()
   });
+  return ref.id;
 }

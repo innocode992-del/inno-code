@@ -43,6 +43,7 @@ html.xp-words-collapse .xp-word-code{transform:translateX(-72%) scale(.12,.72);o
 .xp-hint{position:absolute;left:50%;bottom:clamp(26px,5vh,52px);transform:translate(-50%,12px);z-index:4;font-size:11px;letter-spacing:.08em;color:rgba(239,231,212,.36);opacity:0;transition:opacity .6s ease,transform .6s ease;white-space:nowrap}
 .xp-skip{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));z-index:8;transform:translateX(-50%);border:1px solid rgba(255,255,255,.17);border-radius:99px;background:rgba(255,255,255,.045);color:rgba(255,255,255,.72);padding:8px 18px;font:400 12px var(--ar);cursor:pointer;transition:opacity .3s,background .3s}
 .xp-skip:hover{background:rgba(255,255,255,.12)}
+.xp-skip[hidden]{display:none}
 .xp-fallback{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;text-align:center;direction:ltr;font:600 28px var(--en);letter-spacing:.16em;color:#fff}
 .xp-fallback span{color:#d8b45e}
 html.xp-ready .xp-option{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) translateY(0) scale(1)}
@@ -95,6 +96,9 @@ html.xp-reassembling .xp-option,html.xp-reassembling .xp-caption,html.xp-reassem
   const root = document.documentElement;
   const canvas = document.getElementById('xp3dCanvas');
   const skip = document.getElementById('xpSkip');
+  /* زر «تخطي المقدمة» بيتشال من الصفحة خالص بعد ما المقدمة تخلص،
+     مش بس بيتخفي: كان فاضل في الـ DOM وبياخد فوكس بالكيبورد وهو مش ظاهر. */
+  const hideSkip = () => { if (!skip) return; skip.hidden = true; skip.tabIndex = -1; skip.setAttribute('aria-hidden', 'true'); };
   const links = [...document.querySelectorAll('.xp-option')];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer, scene, camera, model, core, orbit, dust, pieces = [], arrows = [], raf = 0, start = performance.now();
@@ -105,6 +109,7 @@ html.xp-reassembling .xp-option,html.xp-reassembling .xp-caption,html.xp-reassem
     canvas.hidden = true;
     document.getElementById('xpFallback').style.display = 'block';
     root.classList.remove('pre'); root.classList.add('xp-ready');
+    hideSkip();
     return;
   }
 
@@ -303,6 +308,7 @@ html.xp-reassembling .xp-option,html.xp-reassembling .xp-caption,html.xp-reassem
   function showReady() {
     if(ready)return; ready=true;state='ready';
     root.classList.remove('pre','xp-falling','xp-fanning');root.classList.add('xp-words-collapse','xp-ready');
+    hideSkip();
     if(core){core.position.set(0,-2.28,-.2);core.scale.setScalar(.001);core.rotation.set(0,0,0);}
     arrows.forEach(a=>{a.visible=false;a.rotation.set(0,0,0);});
     pieces.forEach(p=>{const [dx,dy]=p.userData.dir;p.position.set(dx*1.12,dy*.94,0);p.rotation.set(0,0,0);p.scale.setScalar(1);});

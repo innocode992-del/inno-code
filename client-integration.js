@@ -25,10 +25,11 @@ window.INNO_LOG = (text) => sendInnoSupportMessage(text).catch((error) => {
   console.warn('[InnoCode Firebase] message log failed:', error);
 });
 
-/* الطلب بيتسجّل كمستند في orders (بيظهر في تبويب «الطلبات» في اللوحة وفي ملف العميل). */
-window.INNO_ORDER = (order) => sendInnoOrder(order).catch((error) => {
-  console.warn('[InnoCode Firebase] order log failed:', error);
-});
+/* الطلب بيتسجّل كمستند في orders (بيظهر في تبويب «الطلبات» في اللوحة وفي «طلباتي» عند العميل).
+   بيرجّع {ok:true, id} أو {ok:false, error} عشان الصفحة تقول للعميل بصراحة إذا الطلب ماتسجّلش. */
+window.INNO_ORDER = (order) => sendInnoOrder(order)
+  .then((id) => ({ ok: true, id }))
+  .catch((error) => { console.warn('[InnoCode Firebase] order log failed:', error); return { ok: false, error }; });
 
 let unsubscribeMessages = null;
 let trackedUid = null;
